@@ -53,6 +53,12 @@ import {
 } from "./keyEditFormValues";
 import { BudgetAlertEmailsEditor } from "../key_team_helpers/BudgetAlertEmailsEditor";
 import { BudgetFallbacksEditor } from "../key_team_helpers/BudgetFallbacksEditor";
+import {
+  GatewayBudgetControls,
+  type GatewayBudgetState,
+  mergeGatewayBudgetMetadata,
+  readGatewayBudgetStateFromMetadata,
+} from "../key_team_helpers/GatewayBudgetControls";
 import { END_USER_BUDGET_HINT, EndUserBudgetSelect } from "../key_team_helpers/EndUserBudgetSelect";
 import {
   endUserBudgetIdUpdate,
@@ -149,6 +155,9 @@ function KeyEditSession({
   const [rotationInterval, setRotationInterval] = useState<string>(keyData.rotation_interval || "");
   const [neverExpire, setNeverExpire] = useState<boolean>(!keyData.expires);
   const [isKeySaving, setIsKeySaving] = useState(false);
+  const [gatewayBudgetState, setGatewayBudgetState] = useState<GatewayBudgetState>(() =>
+    readGatewayBudgetStateFromMetadata(keyData.metadata as Record<string, unknown> | undefined),
+  );
   const [budgetLimits, setBudgetLimits] = useState<BudgetWindowEntry[]>(
     Array.isArray(keyData.budget_limits) ? keyData.budget_limits : [],
   );
@@ -349,6 +358,20 @@ function KeyEditSession({
       if (routerSettings) {
         values.router_settings = routerSettings;
       }
+
+      const baseMeta =
+        typeof values.metadata === "string"
+          ? (() => {
+              try {
+                return JSON.parse(values.metadata) as Record<string, unknown>;
+              } catch {
+                return (keyData.metadata as Record<string, unknown> | undefined) ?? {};
+              }
+            })()
+          : ((values.metadata as Record<string, unknown> | undefined) ??
+            (keyData.metadata as Record<string, unknown> | undefined) ??
+            {});
+      values.metadata = JSON.stringify(mergeGatewayBudgetMetadata(baseMeta, gatewayBudgetState));
 
       await onSubmit(
         withNormalizedEstimates({
@@ -615,6 +638,8 @@ function KeyEditSession({
               availableModels={availableModels}
             />
           </Field>
+
+          <GatewayBudgetControls value={gatewayBudgetState} onChange={setGatewayBudgetState} />
 
           {keyOffersEndUserBudget(keyData.metadata) && (
             <Field>

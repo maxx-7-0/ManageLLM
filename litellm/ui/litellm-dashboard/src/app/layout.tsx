@@ -11,12 +11,13 @@ import { TerminologyProvider } from "@/contexts/TerminologyContext";
 import { Toaster } from "@/components/ui/sonner";
 import I18nProvider from "@/i18n/I18nProvider";
 import DashboardMode from "@/components/DashboardMode";
+import { GATEWAY_BRAND_NAME } from "@/lib/branding";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "LiteLLM Dashboard",
-  description: "LiteLLM Proxy Admin UI",
+  title: `${GATEWAY_BRAND_NAME} Dashboard`,
+  description: `${GATEWAY_BRAND_NAME} Proxy Admin UI`,
   icons: { icon: "/get_favicon" },
 };
 

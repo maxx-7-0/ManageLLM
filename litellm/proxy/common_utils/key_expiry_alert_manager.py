@@ -156,8 +156,7 @@ class KeyExpiryAlertManager:
             )
         except ImportError:
             # custom_gateway/ hook: provide get_email_settings for key expiry alerts
-            logger.debug("Enterprise package not installed, skipping key expiry alerts")
-            return
+            from custom_gateway.notifications import get_custom_email_settings as get_email_settings
 
         if not (await get_email_settings(self.prisma_client)).get(VIRTUAL_KEY_EXPIRING_EMAIL_EVENT, False):  # pyright: ignore[reportUnknownMemberType]  # litellm_enterprise is absent from the type-check venv
             return

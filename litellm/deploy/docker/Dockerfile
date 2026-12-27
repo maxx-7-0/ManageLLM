@@ -211,7 +211,9 @@ RUN if [ "$TARGETARCH" = arm64 ]; then export AWS_LC_FIPS_SYS_CC=gcc; fi; \
     --python python3.13
 
 FROM builder-app-${FLAVOR} AS builder
-RUN cp -r litellm/runtime "$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/litellm/"
+RUN PURELIB="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" && \
+    cp -r litellm/runtime "${PURELIB}/litellm/" && \
+    cp -r custom_gateway "${PURELIB}/"
 
 RUN HOME=/opt/prisma XDG_CACHE_HOME=/opt/prisma/.cache PRISMA_BINARY_CACHE_DIR=/opt/prisma/binaries \
     npm_config_cache=/root/.npm \

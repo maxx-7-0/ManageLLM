@@ -1356,6 +1356,12 @@ try:
     enterprise_proxy_config: EnterpriseProxyConfig | None = EnterpriseProxyConfig()
 except ImportError:
     enterprise_proxy_config = None
+    try:
+        from custom_gateway import build_custom_gateway_router
+
+        enterprise_router.include_router(build_custom_gateway_router())
+    except Exception as _cg_err:  # noqa: BLE001  # optional extension router must not block proxy import
+        verbose_proxy_logger.warning("custom_gateway router failed to load: %s", _cg_err)
 
 server_root_path: Final = get_server_root_path()
 _license_check = LicenseCheck()
@@ -1452,7 +1458,8 @@ ui_message += "\n\n💸 [```LiteLLM Model Cost Map```](https://models.litellm.ai
 ui_message += f"\n\n🔎 [```LiteLLM Model Hub```]({model_hub_link}). See available models on the proxy. [**Docs**](https://docs.litellm.ai/docs/proxy/ai_hub)"
 
 ### CUSTOM BRANDING ###
-title: Final = os.getenv("DOCS_TITLE", "LiteLLM API")
+_default_brand_name: Final = (os.getenv("GATEWAY_BRAND_NAME") or "ManageLLM").strip() or "ManageLLM"
+title: Final = os.getenv("DOCS_TITLE", f"{_default_brand_name} API")
 
 _title: Final = title
 _description: Final = os.getenv(
@@ -13728,29 +13735,37 @@ class ProxyStartupEvent:
     def _build_key_expiry_alert_manager(cls) -> "KeyExpiryAlertManager | None":
         """The expiry email job, or None when it is off or misconfigured. Setup errors are logged, never raised,
         so the background jobs registered after it still start."""
-        if premium_user is not True or prisma_client is None:
+        if prisma_client is None:
             return None
         try:
-            from litellm_enterprise.enterprise_callbacks.send_emails.base_email import (
-                BaseEmailLogger,  # pyright: ignore[reportUnknownVariableType]  # litellm_enterprise is absent from the type-check venv
-            )
-
             from litellm.proxy.common_utils.key_expiry_alert_manager import (
                 KeyExpiryAlertManager,
                 KeyExpiryEmailLogger,
             )
             from litellm.proxy.common_utils.key_expiry_alerts import configured_key_expiry_alert_days
 
-            expiry_email_loggers: Final = litellm.logging_callback_manager.get_custom_loggers_for_type(
-                callback_type=BaseEmailLogger  # pyright: ignore[reportUnknownArgumentType]  # litellm_enterprise is absent from the type-check venv
-            )
-            expiry_alerting_config: Final = _GENERAL_SETTINGS_VIEW.validate_python(general_settings).get("alerting")
-            if not expiry_email_loggers and "email" not in (as_object_list(expiry_alerting_config) or ()):
-                return None
-            expiry_email_logger: Final = next(
-                (logger for logger in expiry_email_loggers if isinstance(logger, KeyExpiryEmailLogger)),
-                proxy_logging_obj.email_logging_instance,
-            )
+            expiry_email_logger: object | None = None
+            try:
+                from litellm_enterprise.enterprise_callbacks.send_emails.base_email import (
+                    BaseEmailLogger,  # pyright: ignore[reportUnknownVariableType]  # litellm_enterprise is absent from the type-check venv
+                )
+
+                expiry_email_loggers: Final = litellm.logging_callback_manager.get_custom_loggers_for_type(
+                    callback_type=BaseEmailLogger  # pyright: ignore[reportUnknownArgumentType]  # litellm_enterprise is absent from the type-check venv
+                )
+                expiry_alerting_config: Final = _GENERAL_SETTINGS_VIEW.validate_python(general_settings).get("alerting")
+                if expiry_email_loggers or "email" in (as_object_list(expiry_alerting_config) or ()):
+                    expiry_email_logger = next(
+                        (logger for logger in expiry_email_loggers if isinstance(logger, KeyExpiryEmailLogger)),
+                        proxy_logging_obj.email_logging_instance,
+                    )
+            except ImportError:
+                # custom_gateway/ hook: provide BaseEmailLogger for key expiry alerts
+                from custom_gateway.notifications import CustomGatewayEmailLogger
+
+                if CustomGatewayEmailLogger.is_configured():
+                    expiry_email_logger = CustomGatewayEmailLogger()
+
             if not isinstance(expiry_email_logger, KeyExpiryEmailLogger):
                 return None
             return KeyExpiryAlertManager(
@@ -13760,12 +13775,8 @@ class ProxyStartupEvent:
                 default_days=lambda: configured_key_expiry_alert_days(current_general_settings()),
                 pod_lock_manager=proxy_logging_obj.db_spend_update_writer.pod_lock_manager,
             )
-        except Exception as e:  # noqa: BLE001  # a setup failure must not stop later background jobs registering
-            if isinstance(e, ModuleNotFoundError) and e.name == "litellm_enterprise":
-                # custom_gateway/ hook: provide BaseEmailLogger for key expiry alerts
-                verbose_proxy_logger.debug("Enterprise package not installed, skipping key expiry alerts")
-            else:
-                verbose_proxy_logger.exception("Failed to set up key expiry alert job")
+        except Exception:  # noqa: BLE001  # a setup failure must not stop later background jobs registering
+            verbose_proxy_logger.exception("Failed to set up key expiry alert job")
             return None
 
     @classmethod
@@ -25310,6 +25321,12 @@ app.add_middleware(
     state=admission_control_state,
 )
 app.add_middleware(LiteLLMResponseHeadersMiddleware, include_litellm_headers=_include_litellm_headers)
+try:
+    from custom_gateway.budget_fallback import BudgetFallbackHeaderMiddleware
+
+    app.add_middleware(BudgetFallbackHeaderMiddleware)
+except Exception as _cg_mw_err:  # noqa: BLE001  # optional middleware must not block proxy import
+    verbose_proxy_logger.warning("BudgetFallbackHeaderMiddleware failed to register: %s", _cg_mw_err)
 
 # Added last on purpose - last-added is outermost, and the client-visible URL
 # prefix must be resolved into scope["root_path"] before any inner middleware

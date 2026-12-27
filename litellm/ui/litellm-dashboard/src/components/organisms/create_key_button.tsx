@@ -70,6 +70,14 @@ import {
   KEY_MAX_BUDGET_ALERT_EMAILS_KEY,
 } from "../key_team_helpers/budgetAlertEmails";
 import { BudgetFallbacksEditor } from "../key_team_helpers/BudgetFallbacksEditor";
+import {
+  EMPTY_GATEWAY_BUDGET_STATE,
+  fetchGatewayPresets,
+  GatewayBudgetControls,
+  type GatewayBudgetState,
+  type GatewayKeyPreset,
+  mergeGatewayBudgetMetadata,
+} from "../key_team_helpers/GatewayBudgetControls";
 import { END_USER_BUDGET_HINT, EndUserBudgetSelect } from "../key_team_helpers/EndUserBudgetSelect";
 import { BudgetWindowEntry, BudgetWindowsEditor } from "../key_team_helpers/BudgetWindowsEditor";
 import { ModelMaxBudget, ModelMaxBudgetEditor } from "../key_team_helpers/ModelMaxBudgetEditor";
@@ -362,6 +370,21 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
   const [userSearchLoading, setUserSearchLoading] = useState<boolean>(false);
   const latestUserSearchRef = useRef(0);
   const [disabledCallbacks, setDisabledCallbacks] = useState<string[]>([]);
+  const [gatewayBudgetState, setGatewayBudgetState] = useState<GatewayBudgetState>({ ...EMPTY_GATEWAY_BUDGET_STATE });
+  const [gatewayPresets, setGatewayPresets] = useState<GatewayKeyPreset[]>([]);
+  useEffect(() => {
+    fetchGatewayPresets(accessToken).then(setGatewayPresets);
+  }, [accessToken]);
+  const handleApplyGatewayPreset = (preset: GatewayKeyPreset) => {
+    if (preset.max_budget != null) form.setValue("max_budget", preset.max_budget);
+    if (preset.budget_duration) form.setValue("budget_duration", preset.budget_duration);
+    if (preset.rpm_limit != null) form.setValue("rpm_limit", preset.rpm_limit);
+    setGatewayBudgetState((prev) => ({
+      ...prev,
+      budgetFallbackModel: preset.budget_fallback_model ?? prev.budgetFallbackModel,
+      softAlertThresholds: preset.soft_alert_thresholds.join(", "),
+    }));
+  };
   const [keyType, setKeyType] = useState<string>("llm_api");
   const [modelAliases, setModelAliases] = useState<{ [key: string]: string }>({});
   const [autoRotationEnabled, setAutoRotationEnabled] = useState<boolean>(false);
@@ -574,6 +597,15 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
         return;
       }
       const { payload, endpoint } = built;
+      const mergedMetadata = mergeGatewayBudgetMetadata(
+        typeof payload.metadata === "object" && payload.metadata !== null
+          ? (payload.metadata as Record<string, unknown>)
+          : undefined,
+        gatewayBudgetState,
+      );
+      if (Object.keys(mergedMetadata).length > 0) {
+        payload.metadata = mergedMetadata;
+      }
 
       const response =
         endpoint === "service_account"
@@ -1311,6 +1343,14 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                               availableModels={modelsToPick}
                             />
                           </Field>
+                          <div className="mt-4">
+                            <GatewayBudgetControls
+                              value={gatewayBudgetState}
+                              onChange={setGatewayBudgetState}
+                              presets={gatewayPresets}
+                              onApplyPreset={handleApplyGatewayPreset}
+                            />
+                          </div>
                           {keyOwner === "service_account" && isProxyAdminRole(userRole ?? "") && (
                             <MountedFormField
                               className="mt-4"

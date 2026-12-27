@@ -7381,8 +7381,15 @@ async def virtual_key_max_budget_check(
 
     """
     if valid_token.max_budget is not None:
+        from custom_gateway.budget_fallback import (
+            effective_max_budget,
+            get_budget_fallback_model,
+            mark_budget_fallback_model,
+        )
+        from custom_gateway.notifications import get_soft_budget_alert_tracker
         from litellm.proxy.proxy_server import get_current_spend
 
+        eff_max_budget: Final = effective_max_budget(valid_token.max_budget, valid_token.metadata)
         fallback_spend: Final = valid_token.spend or 0.0
         counter_key: Final = key_counter(str(valid_token.token))
 
@@ -7390,11 +7397,24 @@ async def virtual_key_max_budget_check(
         spend: Final = await get_current_spend(
             counter_key=counter_key,
             fallback_spend=fallback_spend,
-            max_budget=valid_token.max_budget,
+            max_budget=eff_max_budget,
+        )
+
+        reset_window: Final = str(valid_token.budget_reset_at) if valid_token.budget_reset_at is not None else "default"
+        asyncio.create_task(
+            get_soft_budget_alert_tracker().check_and_notify(
+                key_id=str(valid_token.token),
+                spend=spend,
+                max_budget=eff_max_budget,
+                budget_reset_window=reset_window,
+                key_alias=valid_token.key_alias,
+                user_email=user_obj.user_email if user_obj is not None else None,
+                metadata=valid_token.metadata,
+            )
         )
 
         percentage_alert: Final = await virtual_key_max_budget_alert_check(
-            valid_token=valid_token.model_copy(update={"spend": spend}),
+            valid_token=valid_token.model_copy(update={"spend": spend, "max_budget": eff_max_budget}),
             proxy_logging_obj=proxy_logging_obj,
             user_obj=user_obj,
         )
@@ -7402,7 +7422,7 @@ async def virtual_key_max_budget_check(
             call_info: Final = CallInfo(
                 token=valid_token.token,
                 spend=spend,
-                max_budget=valid_token.max_budget,
+                max_budget=eff_max_budget,
                 soft_budget=valid_token.soft_budget,
                 user_id=valid_token.user_id,
                 team_id=valid_token.team_id,
@@ -7420,7 +7440,7 @@ async def virtual_key_max_budget_check(
             {
                 "check": "key_max",
                 "spend": spend,
-                "max_budget": valid_token.max_budget,
+                "max_budget": eff_max_budget,
                 "token": valid_token.token,
                 "key_alias": valid_token.key_alias,
                 "key_name": valid_token.key_name,
@@ -7430,6 +7450,10 @@ async def virtual_key_max_budget_check(
         if native.decision == "throttle" and _apply_budget_exceeded_throttle(valid_token):
             return
         if native.refused:
+            fallback_model: Final = get_budget_fallback_model(valid_token.metadata)
+            if fallback_model is not None:
+                mark_budget_fallback_model(fallback_model)
+                return
             raise native.error()
 
 

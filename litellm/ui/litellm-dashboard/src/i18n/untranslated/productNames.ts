@@ -1,9 +1,11 @@
+import { GATEWAY_BRAND_NAME } from "@/lib/branding";
+
 export const productNames = {
   okta: "Okta",
-  liteLLM: "LiteLLM",
-  liteLLMWithLogo: "🚅 LiteLLM",
-  liteLLMProxy: "LiteLLM Proxy",
-  liteLLMMcpOAuth: "LiteLLM MCP OAuth",
+  liteLLM: GATEWAY_BRAND_NAME,
+  liteLLMWithLogo: GATEWAY_BRAND_NAME,
+  liteLLMProxy: `${GATEWAY_BRAND_NAME} Proxy`,
+  liteLLMMcpOAuth: `${GATEWAY_BRAND_NAME} MCP OAuth`,
   moyai: "Moyai",
   lens: "Lens",
   playground: "Playground",

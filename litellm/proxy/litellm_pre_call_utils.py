@@ -2017,9 +2017,7 @@ def _dynamically_disabled_backends(
     that decision, or a backend the key turned off would still be exported to, now through
     the fan-out instead of the callback.
     """
-    from litellm.proxy.proxy_server import premium_user
-
-    if litellm.allow_dynamic_callback_disabling is not True or not premium_user:
+    if litellm.allow_dynamic_callback_disabling is not True:
         return frozenset()
     header: Final = (request_headers if request_headers is not None else _NO_REQUEST_HEADERS).get(
         X_LITELLM_DISABLE_CALLBACKS
@@ -3818,9 +3816,12 @@ async def add_litellm_data_to_request(
 
     """
 
+    from custom_gateway.budget_fallback import apply_budget_fallback_to_request
     from litellm.proxy.auth.user_api_key_auth import is_iap_authenticated
     from litellm.proxy.proxy_server import llm_router, premium_user
     from litellm.types.proxy.litellm_pre_call_utils import RedactedDict, SecretFields
+
+    apply_budget_fallback_to_request(data)
 
     _body: Final = cast("dict[str, object]", data)  # cast-ok: JSON request keys are strings
     apply_best_effort_alias(_body)

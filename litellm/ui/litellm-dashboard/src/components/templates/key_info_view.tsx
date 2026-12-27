@@ -989,6 +989,37 @@ export default function KeyInfoView({
                       </p>
                     </div>
 
+                    <div>
+                      <p className="text-sm font-medium">Budget Fallback Model</p>
+                      <p className="text-sm">
+                        {typeof currentKeyData.metadata?.budget_fallback_model === "string" &&
+                        currentKeyData.metadata.budget_fallback_model
+                          ? currentKeyData.metadata.budget_fallback_model
+                          : t("keyDetail.keyInfoView.settings.notSet")}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-medium">Temporary Budget Increase</p>
+                      <p className="text-sm">
+                        {currentKeyData.metadata?.temp_budget_increase &&
+                        typeof currentKeyData.metadata.temp_budget_increase === "object"
+                          ? `+$${(currentKeyData.metadata.temp_budget_increase as { amount?: number }).amount ?? 0} until ${
+                              (currentKeyData.metadata.temp_budget_increase as { expires_at?: string }).expires_at ?? "-"
+                            }`
+                          : t("keyDetail.keyInfoView.settings.notSet")}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-medium">Soft Alert Thresholds</p>
+                      <p className="text-sm">
+                        {Array.isArray(currentKeyData.metadata?.soft_alert_thresholds)
+                          ? currentKeyData.metadata.soft_alert_thresholds.map((v: unknown) => `${v}%`).join(", ")
+                          : "80%, 100%"}
+                      </p>
+                    </div>
+
                     {Boolean(currentKeyData.metadata?.enable_prompt_caching) && (
                       <div>
                         <p className="text-sm font-medium">{t("keyDetail.keyInfoView.settings.promptCaching")}</p>

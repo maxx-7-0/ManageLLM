@@ -1369,17 +1369,26 @@ class _PROXY_VirtualKeyModelMaxBudgetLimiter(RouterBudgetLimiting):
         Raises:
             BudgetExceededError: If the user_api_key_dict has exceeded the model budget
         """
-        return await self._is_entity_within_model_budget(
-            entity_type=Litellm_EntityType.KEY,
-            entity_id=user_api_key_dict.token,
-            team_id=user_api_key_dict.team_id,
-            model_max_budget=user_api_key_dict.model_max_budget,
-            model=model,
-            exceeded_message=(
-                f"LiteLLM Virtual Key: {user_api_key_dict.token}, key_alias: {user_api_key_dict.key_alias}, "
-                f"exceeded budget for model={model}"
-            ),
-        )
+        try:
+            return await self._is_entity_within_model_budget(
+                entity_type=Litellm_EntityType.KEY,
+                entity_id=user_api_key_dict.token,
+                team_id=user_api_key_dict.team_id,
+                model_max_budget=user_api_key_dict.model_max_budget,
+                model=model,
+                exceeded_message=(
+                    f"LiteLLM Virtual Key: {user_api_key_dict.token}, key_alias: {user_api_key_dict.key_alias}, "
+                    f"exceeded budget for model={model}"
+                ),
+            )
+        except litellm.BudgetExceededError:
+            from custom_gateway.budget_fallback import get_budget_fallback_model, mark_budget_fallback_model
+
+            fallback_model: Final = get_budget_fallback_model(user_api_key_dict.metadata)
+            if fallback_model is not None and fallback_model != model:
+                mark_budget_fallback_model(fallback_model)
+                return True
+            raise
 
     @with_service_target("model_budgets")
     async def get_fallback_model_within_budget(

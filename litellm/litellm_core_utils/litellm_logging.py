@@ -410,7 +410,12 @@ except Exception as e:
     # custom_gateway/ hook: provide EnterpriseCallbackControls and payload setup
     verbose_logger.debug("[Non-Blocking] Unable to import GenericAPILogger - LiteLLM Enterprise Feature - %s", e)
     GenericAPILogger = CustomLogger
-    EnterpriseCallbackControls = None
+    try:
+        from custom_gateway.callbacks import CustomCallbackControls as _CustomCallbackControls
+
+        EnterpriseCallbackControls = _CustomCallbackControls
+    except Exception:  # noqa: BLE001  # keep logging import non-blocking
+        EnterpriseCallbackControls = None
     EnterpriseStandardLoggingPayloadSetupVAR = None
 
 

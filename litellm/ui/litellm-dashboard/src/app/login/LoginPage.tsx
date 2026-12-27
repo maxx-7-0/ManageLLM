@@ -60,9 +60,10 @@ export function LoginLogo({ proxyBaseUrl }: { proxyBaseUrl?: string }) {
   const bundledDark = uiHref("assets/logos/litellm_logo_dark.png");
   const served = proxyBaseUrl !== undefined;
   return (
-    <div className="flex justify-center">
+    <div className="flex flex-col items-center justify-center gap-2">
       <LoginLogoImage sources={served ? [`${proxyBaseUrl}/get_image`, bundled] : [bundled]} dark={false} />
       <LoginLogoImage sources={served ? [`${proxyBaseUrl}/get_image?theme=dark`, bundledDark] : [bundledDark]} dark />
+      <span className="text-lg font-semibold tracking-tight text-foreground">{productNames.liteLLM}</span>
     </div>
   );
 }

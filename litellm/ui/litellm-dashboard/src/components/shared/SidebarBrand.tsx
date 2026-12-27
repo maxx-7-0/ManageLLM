@@ -50,7 +50,13 @@ function SidebarLogo({
     (value) => value && !failed.includes(value),
   );
   const visibility = dark ? "hidden dark:block" : "dark:hidden";
-  if (!src) return <span className={cn("font-semibold", visibility)}>{collapsed ? "L" : productNames.liteLLM}</span>;
+  if (!src) {
+    return (
+      <span className={cn("font-semibold", visibility)}>
+        {collapsed ? productNames.liteLLM.slice(0, 1).toUpperCase() : productNames.liteLLM}
+      </span>
+    );
+  }
   return (
     <img
       src={src}
@@ -65,7 +71,7 @@ function SidebarLogo({
 export function SidebarBrand({
   accessToken,
   homeHref = uiHref(""),
-  homeLabel = "LiteLLM home",
+  homeLabel = `${productNames.liteLLM} home`,
 }: {
   accessToken: string | null;
   homeHref?: string;
