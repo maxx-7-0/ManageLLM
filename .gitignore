@@ -59,7 +59,6 @@ litellm/ui/litellm-dashboard/.next
 litellm/ui/litellm-dashboard/node_modules
 litellm/ui/litellm-dashboard/next-env.d.ts
 *.tsbuildinfo
-litellm/ui/litellm-dashboard/package.json
 litellm/deploy/helm/litellm/charts/*.tgz
 litellm/deploy/helm/*.tgz
 litellm/proxy/vertex_key.json
