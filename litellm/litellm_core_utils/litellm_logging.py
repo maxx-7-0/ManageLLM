@@ -407,6 +407,7 @@ try:
         EnterpriseStandardLoggingPayloadSetup
     )
 except Exception as e:
+    # custom_gateway/ hook: provide EnterpriseCallbackControls and payload setup
     verbose_logger.debug("[Non-Blocking] Unable to import GenericAPILogger - LiteLLM Enterprise Feature - %s", e)
     GenericAPILogger = CustomLogger
     EnterpriseCallbackControls = None
@@ -433,6 +434,7 @@ def _enterprise_alerting_loggers() -> _EnterpriseAlertingLoggers:
         from litellm_enterprise.enterprise_callbacks.send_emails.sendgrid_email import SendGridEmailLogger
         from litellm_enterprise.enterprise_callbacks.send_emails.smtp_email import SMTPEmailLogger
     except Exception as e:
+        # custom_gateway/ hook: provide PagerDuty and v2 email alerting loggers
         verbose_logger.debug(
             "[Non-Blocking] Unable to import enterprise alerting loggers - LiteLLM Enterprise Feature - %s",
             e,

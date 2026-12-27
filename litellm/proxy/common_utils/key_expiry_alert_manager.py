@@ -155,6 +155,7 @@ class KeyExpiryAlertManager:
                 get_email_settings,  # pyright: ignore[reportUnknownVariableType]  # litellm_enterprise is absent from the type-check venv
             )
         except ImportError:
+            # custom_gateway/ hook: provide get_email_settings for key expiry alerts
             logger.debug("Enterprise package not installed, skipping key expiry alerts")
             return
 

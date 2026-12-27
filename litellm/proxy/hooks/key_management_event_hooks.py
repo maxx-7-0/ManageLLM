@@ -688,6 +688,7 @@ class KeyManagementEventHooks:
                 SendKeyRotatedEmailEvent,
             )
         except ImportError:
+            # custom_gateway/ hook: provide SendKeyRotatedEmailEvent
             verbose_proxy_logger.debug("Enterprise types not available, skipping key rotated email")
             return
 

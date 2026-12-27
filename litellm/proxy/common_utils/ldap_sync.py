@@ -470,9 +470,7 @@ def ldap_sync_settings(general_settings: Mapping[str, object]) -> LDAPSyncSettin
 
 
 def _audit_entries_are_written() -> bool:
-    from litellm.proxy.proxy_server import premium_user
-
-    return premium_user is True and is_audit_logging_enabled()
+    return is_audit_logging_enabled()
 
 
 def initialize_ldap_sync(

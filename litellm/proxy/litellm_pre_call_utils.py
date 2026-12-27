@@ -5327,10 +5327,7 @@ def _enforced_params_check(
     )
     if enforced_params is None:
         return True
-    if enforced_params and premium_user is not True:
-        raise ValueError(
-            f"Enforced Params is an Enterprise feature. Enforced Params: {enforced_params}. {CommonProxyErrors.not_premium_user.value}"
-        )
+    del premium_user
 
     for enforced_param in enforced_params:
         _enforced_params = enforced_param.split(".")
@@ -5372,15 +5369,12 @@ def add_guardrails_from_key_or_team_metadata(
         project_metadata: The project metadata dictionary to check for guardrails
 
     """
-    from litellm.proxy.utils import premium_user_check
-
     configured_guardrails: Final = tuple(
         metadata["guardrails"]
         for metadata in (key_metadata, team_metadata, project_metadata)
         if metadata and isinstance(metadata.get("guardrails"), list) and len(metadata["guardrails"]) > 0
     )
     if configured_guardrails:
-        premium_user_check()
         data[metadata_variable_name]["guardrails"] = merged_guardrail_entries(*configured_guardrails)
 
 
@@ -5412,7 +5406,6 @@ def _add_guardrails_from_policies_in_metadata(
     from litellm._logging import verbose_proxy_logger
     from litellm.proxy.policy_engine.policy_registry import get_policy_registry
     from litellm.proxy.policy_engine.policy_resolver import PolicyResolver
-    from litellm.proxy.utils import premium_user_check
     from litellm.types.proxy.policy_engine import PolicyMatchContext
 
     # Collect policy names from key and team metadata
@@ -5421,19 +5414,16 @@ def _add_guardrails_from_policies_in_metadata(
     # Add key-level policies first
     if key_metadata and "policies" in key_metadata:
         if isinstance(key_metadata["policies"], list) and len(key_metadata["policies"]) > 0:
-            premium_user_check()
             policy_names.update(key_metadata["policies"])
 
     # Add team-level policies
     if team_metadata and "policies" in team_metadata:
         if isinstance(team_metadata["policies"], list) and len(team_metadata["policies"]) > 0:
-            premium_user_check()
             policy_names.update(team_metadata["policies"])
 
     # Add project-level policies
     if project_metadata and "policies" in project_metadata:
         if isinstance(project_metadata["policies"], list) and len(project_metadata["policies"]) > 0:
-            premium_user_check()
             policy_names.update(project_metadata["policies"])
 
     if not policy_names:

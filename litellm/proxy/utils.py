@@ -148,6 +148,7 @@ try:
         SMTPEmailLogger,
     )
 except ImportError:
+    # custom_gateway/ hook: provide v2 email logger implementations
     BaseEmailLogger = None
     SendGridEmailLogger = None
     SMTPEmailLogger = None

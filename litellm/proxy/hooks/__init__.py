@@ -71,6 +71,7 @@ def get_proxy_hook(
 try:
     from litellm.enterprise.enterprise_hooks import ENTERPRISE_PROXY_HOOKS
 except ImportError:
+    # custom_gateway/ hook: register custom proxy hooks here
     ENTERPRISE_PROXY_HOOKS = {}
 
 

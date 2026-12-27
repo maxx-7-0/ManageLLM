@@ -157,6 +157,7 @@ class UserManagementEventHooks:
                 BaseEmailLogger,
             )
         except ImportError:
+            # custom_gateway/ hook: provide BaseEmailLogger for v2 invite emails
             verbose_proxy_logger.warning(
                 "Defaulting to using Legacy Email Hooks." + CommonProxyErrors.missing_enterprise_package.value
             )

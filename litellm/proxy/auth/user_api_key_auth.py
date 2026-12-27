@@ -265,6 +265,7 @@ try:
 
     enterprise_custom_auth: Callable | None = _enterprise_custom_auth
 except ImportError as e:
+    # custom_gateway/ hook: plug in custom auth handler here
     verbose_proxy_logger.debug("Error in enterprise custom auth: %s", e)
     enterprise_custom_auth = None
 

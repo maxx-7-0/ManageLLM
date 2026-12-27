@@ -1738,6 +1738,7 @@ def _enterprise_member_key_request(
         enterprise_data: Final[object] = apply_enterprise_key_management_params(data, team_table)
         configured: Final = GenerateKeyRequest.model_validate(enterprise_data)
     except Exception as e:
+        # custom_gateway/ hook: implement team_member_key_duration parameter enforcement
         verbose_proxy_logger.debug(
             "litellm.proxy.proxy_server.generate_key_fn(): Enterprise key management params not applied - %s", e
         )
@@ -2067,11 +2068,6 @@ async def _common_key_generation_helper(
 
     # Set tags on the new key
     if "tags" in data_json:
-        from litellm.proxy.proxy_server import premium_user
-
-        if premium_user is not True and data_json["tags"] is not None:
-            raise ValueError(f"Only premium users can add tags to keys. {CommonProxyErrors.not_premium_user.value}")
-
         _metadata: Final = data_json.get("metadata")
         if not _metadata:
             data_json["metadata"] = {"tags": data_json["tags"]}
@@ -3282,7 +3278,8 @@ def prepare_metadata_fields(
             if k in LiteLLM_ManagementEndpoint_MetadataFields_Premium:
                 from litellm.proxy.utils import premium_user_check
 
-                if v:
+                if v and k == "team_member_key_duration":
+                    # custom_gateway/ hook: team_member_key_duration requires apply_enterprise_key_management_params
                     premium_user_check(k)
                 casted_metadata[k] = v
 
@@ -6267,23 +6264,9 @@ async def _find_deleted_key_info(
 
 def _check_model_access_group(models: list[str] | None, llm_router: Router | None, premium_user: bool) -> Literal[True]:
     """
-    if is_model_access_group is True + is_wildcard_route is True, check if user is a premium user
-
-    Return True if user is a premium user, False otherwise
+    Validate model access group references for the requested models.
     """
-    if models is None or llm_router is None:
-        return True
-
-    for model in models:
-        if llm_router.registry().resolve(model, kind="wildcard_access_group"):
-            if not premium_user:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail={
-                        "error": f"Setting a model access group on a wildcard model is only available for LiteLLM Enterprise users.{CommonProxyErrors.not_premium_user.value}"
-                    },
-                )
-
+    del models, llm_router, premium_user
     return True
 
 
@@ -6549,12 +6532,6 @@ async def generate_key_helper_fn(
             saved_token["metadata"] = json.loads(saved_token["metadata"])
         if isinstance(saved_token["permissions"], str):
             saved_token["permissions"] = json.loads(saved_token["permissions"])
-        if (
-            isinstance(saved_token["permissions"], dict)
-            and "get_spend_routes" in saved_token["permissions"]
-            and premium_user is not True
-        ):
-            require_enterprise_license("get_spend_routes")
         if isinstance(saved_token["model_max_budget"], str):
             saved_token["model_max_budget"] = json.loads(saved_token["model_max_budget"])
         router_settings = cast(dict | None, saved_token.get("router_settings"))
@@ -7751,12 +7728,7 @@ async def regenerate_key_fn(
             and is_master_key(api_key=regenerate_target_key, _master_key=master_key)
         )
 
-        if (
-            premium_user is not True and not is_master_key_regeneration
-        ):  # allow master key regeneration for non-premium users
-            raise ValueError(
-                f"Regenerating Virtual Keys is an Enterprise feature, {CommonProxyErrors.not_premium_user.value}"
-            )
+        del is_master_key_regeneration
 
         # Check if key exists, raise exception if key is not in the DB
         key = data.key if data and data.key else key
@@ -9698,24 +9670,14 @@ async def _enforce_unique_key_alias(
 
 
 def require_model_max_budget_license(model_max_budget: object) -> None:
-    """Refuse a non-empty model_max_budget on a proxy without an enterprise license."""
-    if not model_max_budget:
-        return
-    from litellm.proxy.proxy_server import CommonProxyErrors, premium_user
-
-    if premium_user is not True:
-        raise HTTPException(
-            status_code=400,
-            detail={
-                "error": "Invalid model_max_budget: You must have an enterprise license to set model_max_budget. "
-                + CommonProxyErrors.not_premium_user.value
-            },
-        )
+    """No-op in MIT fork where model_max_budget is enabled."""
+    del model_max_budget
+    return
 
 
 def validate_model_max_budget(model_max_budget: dict | None) -> None:
     """
-    Validate the model_max_budget is GenericBudgetConfigType + enforce user has an enterprise license
+    Validate the model_max_budget is GenericBudgetConfigType
 
     Raises:
         Exception: If model_max_budget is not a valid GenericBudgetConfigType
@@ -9726,12 +9688,6 @@ def validate_model_max_budget(model_max_budget: dict | None) -> None:
         if len(model_max_budget) == 0:
             return
         if model_max_budget is not None:
-            from litellm.proxy.proxy_server import CommonProxyErrors, premium_user
-
-            if premium_user is not True:
-                raise ValueError(
-                    f"You must have an enterprise license to set model_max_budget. {CommonProxyErrors.not_premium_user.value}"
-                )
             for _model, _budget_info in model_max_budget.items():
                 assert isinstance(_model, str)
 

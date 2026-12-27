@@ -456,10 +456,7 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                               t("addModel.addModelForm.teamByokModelHint"),
                             )}
                           </FieldLabel>
-                          <SimpleTooltip
-                            content={!premiumUser ? t("addModel.addModelForm.teamByokEnterpriseOnly") : ""}
-                            side="top"
-                          >
+                          <SimpleTooltip content="" side="top">
                             <span className="inline-flex">
                               <Switch
                                 checked={isTeamOnly}
@@ -469,7 +466,6 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                                     form.setValue("team_id", undefined);
                                   }
                                 }}
-                                disabled={!premiumUser}
                                 aria-label={t("addModel.addModelForm.teamByokModel")}
                               />
                             </span>
@@ -497,7 +493,6 @@ const AddModelForm: React.FC<AddModelFormProps> = ({
                             <TeamDropdown
                               value={control.value as string | undefined}
                               onChange={control.onChange}
-                              disabled={!premiumUser}
                             />
                           )}
                         </MountedFormField>

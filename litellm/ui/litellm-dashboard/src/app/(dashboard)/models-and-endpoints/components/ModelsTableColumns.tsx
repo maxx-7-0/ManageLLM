@@ -220,9 +220,7 @@ function createdByText(model: ModelData, premiumUser: boolean, t: TFunction): { 
     return { primary: t("modelsAndEndpoints.modelsTableColumns.createdBy.definedInConfig"), secondary: "-" };
   }
   const { created_by: createdBy, created_at: createdAt } = model.model_info;
-  if (!premiumUser && !createdBy && !createdAt) {
-    return { primary: t("modelsAndEndpoints.modelsTableColumns.createdBy.enterpriseFeature"), secondary: "-" };
-  }
+  void premiumUser;
   return {
     primary: createdBy || t("modelsAndEndpoints.modelsTableColumns.createdBy.unknown"),
     secondary: formatShortDate(createdAt) ?? t("modelsAndEndpoints.modelsTableColumns.createdBy.unknownDate"),

@@ -85,10 +85,7 @@ Administrator: TypeAlias = Annotated[RoleAdministrator, Depends(_administrator)]
 
 
 def _require_license() -> None:
-    from litellm.proxy.proxy_server import premium_user
-
-    if premium_user is not True:
-        raise license_needed()
+    return
 
 
 def _refuse_unknown(names: frozenset[str], already_stored: Iterable[str] = ()) -> None:

@@ -110,13 +110,7 @@ async def run_team_metadata_validation(
     timeout_seconds: float,
     unavailable_message: str,
 ) -> None:
-    if premium_user is not True:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail={
-                "error": f"custom_team_metadata_validate is an Enterprise feature. {CommonProxyErrors.not_premium_user.value}"
-            },
-        )
+    del premium_user
     if not inspect.iscoroutinefunction(validator):
         validator_call: Final = getattr(validator, "__call__", None)  # noqa: B004  # value unwrap for the functor check
         if not inspect.iscoroutinefunction(validator_call):

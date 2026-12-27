@@ -1612,17 +1612,14 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                           }
                           name="policies"
                           className="mt-4"
-                          help={premiumUser ? t("createKey.policies.help") : t("createKey.policies.premium")}
+                          help={t("createKey.policies.help")}
                         >
                           {(control) => (
                             <TagsInput
                               id={control.id}
                               value={(control.value as string[] | undefined) ?? []}
                               onValueChange={control.onChange}
-                              disabled={!premiumUser}
-                              placeholder={
-                                !premiumUser ? t("createKey.policies.premium") : t("createKey.policies.placeholder")
-                              }
+                              placeholder={t("createKey.policies.placeholder")}
                               options={policiesList.map((name) => ({ value: name, label: name }))}
                             />
                           )}
@@ -1647,17 +1644,14 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                           }
                           name="prompts"
                           className="mt-4"
-                          help={premiumUser ? t("createKey.prompts.help") : t("createKey.prompts.premium")}
+                          help={t("createKey.prompts.help")}
                         >
                           {(control) => (
                             <TagsInput
                               id={control.id}
                               value={(control.value as string[] | undefined) ?? []}
                               onValueChange={control.onChange}
-                              disabled={!premiumUser}
-                              placeholder={
-                                !premiumUser ? t("createKey.prompts.premium") : t("createKey.prompts.placeholder")
-                              }
+                              placeholder={t("createKey.prompts.placeholder")}
                               options={promptsList.map((name) => ({ value: name, label: name }))}
                             />
                           )}
@@ -1702,21 +1696,14 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                         }
                         name="allowed_passthrough_routes"
                         className="mt-4"
-                        help={
-                          premiumUser ? t("createKey.passThroughRoutes.help") : t("createKey.passThroughRoutes.premium")
-                        }
+                        help={t("createKey.passThroughRoutes.help")}
                       >
                         {(control) => (
                           <PassThroughRoutesSelector
                             value={control.value as string[] | undefined}
                             onChange={control.onChange}
                             accessToken={accessToken}
-                            placeholder={
-                              !premiumUser
-                                ? t("createKey.passThroughRoutes.premium")
-                                : t("createKey.passThroughRoutes.placeholder")
-                            }
-                            disabled={!premiumUser}
+                            placeholder={t("createKey.passThroughRoutes.placeholder")}
                             teamId={selectedCreateKeyTeam ? selectedCreateKeyTeam.team_id : null}
                           />
                         )}
@@ -1910,61 +1897,23 @@ const CreateKey: React.FC<CreateKeyProps> = ({ team, teams, data, addKey, autoOp
                         </CollapsibleContent>
                       </Collapsible>
 
-                      {premiumUser ? (
-                        <Collapsible className="mt-4 mb-4 overflow-hidden rounded-lg border">
-                          <CollapsibleTrigger className={SECTION_HEADER_CLASS}>
-                            <b>{t("createKey.sections.logging")}</b>
-                            <ChevronDown className={SECTION_CHEVRON_CLASS} />
-                          </CollapsibleTrigger>
-                          <CollapsibleContent className="px-4 pb-3">
-                            <div className="mt-4">
-                              <PremiumLoggingSettings
-                                value={loggingSettings}
-                                onChange={setLoggingSettings}
-                                premiumUser={true}
-                                disabledCallbacks={disabledCallbacks}
-                                onDisabledCallbacksChange={setDisabledCallbacks}
-                              />
-                            </div>
-                          </CollapsibleContent>
-                        </Collapsible>
-                      ) : (
-                        <SimpleTooltip
-                          className="w-full"
-                          content={
-                            <span>
-                              {t("createKey.logging.enterpriseTooltip")}
-                              <a href="https://www.litellm.ai/enterprise" target="_blank">
-                                https://www.litellm.ai/enterprise
-                              </a>
-                            </span>
-                          }
-                          side="top"
-                        >
-                          <div style={{ position: "relative" }}>
-                            <div style={{ opacity: 0.5 }}>
-                              <Collapsible className="mt-4 mb-4 overflow-hidden rounded-lg border">
-                                <CollapsibleTrigger className={SECTION_HEADER_CLASS}>
-                                  <b>{t("createKey.sections.logging")}</b>
-                                  <ChevronDown className={SECTION_CHEVRON_CLASS} />
-                                </CollapsibleTrigger>
-                                <CollapsibleContent className="px-4 pb-3">
-                                  <div className="mt-4">
-                                    <PremiumLoggingSettings
-                                      value={loggingSettings}
-                                      onChange={setLoggingSettings}
-                                      premiumUser={false}
-                                      disabledCallbacks={disabledCallbacks}
-                                      onDisabledCallbacksChange={setDisabledCallbacks}
-                                    />
-                                  </div>
-                                </CollapsibleContent>
-                              </Collapsible>
-                            </div>
-                            <div style={{ position: "absolute", inset: 0, cursor: "not-allowed" }} />
+                      <Collapsible className="mt-4 mb-4 overflow-hidden rounded-lg border">
+                        <CollapsibleTrigger className={SECTION_HEADER_CLASS}>
+                          <b>{t("createKey.sections.logging")}</b>
+                          <ChevronDown className={SECTION_CHEVRON_CLASS} />
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="px-4 pb-3">
+                          <div className="mt-4">
+                            <PremiumLoggingSettings
+                              value={loggingSettings}
+                              onChange={setLoggingSettings}
+                              premiumUser={true}
+                              disabledCallbacks={disabledCallbacks}
+                              onDisabledCallbacksChange={setDisabledCallbacks}
+                            />
                           </div>
-                        </SimpleTooltip>
-                      )}
+                        </CollapsibleContent>
+                      </Collapsible>
 
                       <Collapsible
                         key={`router-settings-accordion-${routerSettingsKey}`}

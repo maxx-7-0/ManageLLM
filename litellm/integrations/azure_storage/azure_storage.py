@@ -597,15 +597,7 @@ class AzureBlobStorageLogger(CustomBatchLogger):
         return False
 
     def _premium_user_check(self):
-        """
-        Checks if the user is a premium user, raises an error if not
-        """
-        from litellm.proxy.proxy_server import CommonProxyErrors, premium_user
-
-        if premium_user is not True:
-            raise ValueError(
-                f"AzureBlobStorageLogger is only available for premium users. {CommonProxyErrors.not_premium_user}"
-            )
+        return
 
     def _new_service_client(self) -> _DataLakeServiceClient:
         from azure.storage.filedatalake.aio import DataLakeServiceClient

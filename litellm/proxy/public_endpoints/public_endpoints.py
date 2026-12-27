@@ -456,6 +456,7 @@ async def public_model_hub_info():
 
         custom_docs_description = EnterpriseProxyConfig.get_custom_docs_description()
     except Exception:
+        # custom_gateway/ hook: supply custom_docs_description
         custom_docs_description = None
 
     return PublicModelHubInfo(

@@ -178,7 +178,7 @@ const KeysPanel: React.FC<Props> = ({ accessToken, userId, premiumUser }) => {
         <h2 className="text-base font-semibold text-foreground mb-0.5">{t("chat.keysPanel.title")}</h2>
         <p className="text-sm text-muted-foreground m-0">
           {t("chat.keysPanel.description")}
-          {premiumUser && t("chat.keysPanel.descriptionRotate")}
+          {t("chat.keysPanel.descriptionRotate")}
         </p>
       </div>
 
@@ -199,9 +199,7 @@ const KeysPanel: React.FC<Props> = ({ accessToken, userId, premiumUser }) => {
                 <TableHead className="text-xs font-semibold uppercase tracking-wide">
                   {t("chat.keysPanel.columns.created")}
                 </TableHead>
-                {premiumUser && (
-                  <TableHead className="text-xs font-semibold uppercase tracking-wide text-right w-[80px]" />
-                )}
+                <TableHead className="text-xs font-semibold uppercase tracking-wide text-right w-[80px]" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -219,11 +217,9 @@ const KeysPanel: React.FC<Props> = ({ accessToken, userId, premiumUser }) => {
                   <TableCell>
                     <Skeleton className="h-4 w-24" />
                   </TableCell>
-                  {premiumUser && (
-                    <TableCell className="text-right">
-                      <Skeleton className="h-4 w-16 ml-auto" />
-                    </TableCell>
-                  )}
+                  <TableCell className="text-right">
+                    <Skeleton className="h-4 w-16 ml-auto" />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -251,9 +247,7 @@ const KeysPanel: React.FC<Props> = ({ accessToken, userId, premiumUser }) => {
                 <TableHead className="text-xs font-semibold uppercase tracking-wide">
                   {t("chat.keysPanel.columns.created")}
                 </TableHead>
-                {premiumUser && (
-                  <TableHead className="text-xs font-semibold uppercase tracking-wide text-right w-[80px]" />
-                )}
+                <TableHead className="text-xs font-semibold uppercase tracking-wide text-right w-[80px]" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -283,19 +277,17 @@ const KeysPanel: React.FC<Props> = ({ accessToken, userId, premiumUser }) => {
                     <TableCell className="text-muted-foreground text-[13px]">
                       {relativeTime(record.created_at, t)}
                     </TableCell>
-                    {premiumUser && (
-                      <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="xs"
-                          onClick={() => openRotateModal(record)}
-                          title={t("chat.keysPanel.rotateKey")}
-                        >
-                          <RefreshCw className="h-3 w-3" />
-                          {t("chat.keysPanel.rotate")}
-                        </Button>
-                      </TableCell>
-                    )}
+                    <TableCell className="text-right">
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={() => openRotateModal(record)}
+                        title={t("chat.keysPanel.rotateKey")}
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        {t("chat.keysPanel.rotate")}
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 );
               })}

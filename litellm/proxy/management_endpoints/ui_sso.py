@@ -1360,10 +1360,12 @@ async def google_login(
             return await EnterpriseCustomSSOHandler.handle_custom_ui_sso_sign_in(
                 request=request,
             )
-        except ImportError:
-            raise ValueError(
-                "Enterprise features are not available. Custom UI SSO sign-in requires LiteLLM Enterprise."
-            )
+        except ImportError as exc:
+            # custom_gateway/ hook: implement custom UI SSO sign-in handler
+            raise HTTPException(
+                status_code=501,
+                detail="Custom UI SSO sign-in requires a custom_gateway/ implementation.",
+            ) from exc
 
     if (
         microsoft_client_id is None
@@ -1454,10 +1456,7 @@ def _cli_sso_sign_in_return_path(*, request: Request, key: str, prefill_user_cod
 
 async def _custom_ui_sso_openid(request: Request, handler: object) -> object:
     from litellm.proxy.auth.trusted_proxy_utils import require_trusted_proxy_request
-    from litellm.proxy.proxy_server import premium_user
 
-    if premium_user is not True:
-        raise HTTPException(status_code=403, detail=CommonProxyErrors.not_premium_user.value)
     if not isinstance(handler, _CustomUISSOSignInHandler):
         raise HTTPException(
             status_code=500,
@@ -5712,16 +5711,6 @@ async def debug_sso_login(request: Request):
     microsoft_client_id: Final = os.getenv("MICROSOFT_CLIENT_ID", None)
     google_client_id: Final = os.getenv("GOOGLE_CLIENT_ID", None)
     generic_client_id: Final = os.getenv("GENERIC_CLIENT_ID", None)
-
-    ####### Check if user is a Enterprise / Premium User #######
-    if microsoft_client_id is not None or google_client_id is not None or generic_client_id is not None:
-        if premium_user is not True:
-            raise ProxyException(
-                message="You must be a LiteLLM Enterprise user to use SSO. If you have a license please set `LITELLM_LICENSE` in your env. If you want to obtain a license meet with us here: https://enterprise.litellm.ai/demo You are seeing this error message because You set one of `MICROSOFT_CLIENT_ID`, `GOOGLE_CLIENT_ID`, or `GENERIC_CLIENT_ID` in your env. Please unset this",
-                type=ProxyErrorTypes.auth_error,
-                param="premium_user",
-                code=status.HTTP_403_FORBIDDEN,
-            )
 
     # get url from request
     redirect_url: Final = SSOAuthenticationHandler.get_redirect_url_for_sso(

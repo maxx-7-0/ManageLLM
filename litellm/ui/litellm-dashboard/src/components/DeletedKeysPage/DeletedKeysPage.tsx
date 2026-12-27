@@ -18,13 +18,6 @@ export default function DeletedKeysPage() {
 
   return (
     <PageContent>
-      {!premiumUser && (
-        <Alert className="shrink-0">
-          <Info />
-          <AlertTitle>{t("logs.deletedKeys.page.comingSoonTitle")}</AlertTitle>
-          <AlertDescription>{t("logs.deletedKeys.page.comingSoonDescription")}</AlertDescription>
-        </Alert>
-      )}
       <DeletedKeysTable
         keys={keysData?.keys || []}
         totalCount={keysData?.total_count || 0}

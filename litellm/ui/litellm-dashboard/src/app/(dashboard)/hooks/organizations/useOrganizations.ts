@@ -22,16 +22,16 @@ export const useOrganizations = (filters?: OrganizationListFilters): UseQueryRes
         : {},
     ),
     queryFn: async () => await organizationListCall(accessToken!, orgId, orgAlias),
-    enabled: hasSession && premiumUser === true,
+    enabled: hasSession,
   });
 };
 
 export const useOrganization = (organizationID?: string) => {
   const queryClient = useQueryClient();
-  const { accessToken, premiumUser } = useAuthorized();
+  const { accessToken } = useAuthorized();
   return useQuery<Organization>({
     queryKey: organizationKeys.detail(organizationID!),
-    enabled: Boolean(accessToken && organizationID) && premiumUser === true,
+    enabled: Boolean(accessToken && organizationID),
 
     queryFn: async () => {
       if (!accessToken || !organizationID) {

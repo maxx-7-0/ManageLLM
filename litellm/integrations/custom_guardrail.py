@@ -1809,10 +1809,11 @@ class CustomGuardrail(CustomLogger):
                 from litellm_enterprise.integrations.custom_guardrail import (
                     EnterpriseCustomGuardrailHelper,
                 )
-            except ImportError:
-                raise ImportError(
-                    "Setting tag-based guardrails is only available in litellm-enterprise. You must be a premium user to use this feature."
-                )
+            except ImportError as exc:
+                # custom_gateway/ hook: implement tag-based guardrail mode matching
+                raise NotImplementedError(
+                    "Tag-based guardrails require a custom_gateway/ implementation."
+                ) from exc
             result = EnterpriseCustomGuardrailHelper._should_run_if_mode_by_tag(data, self.event_hook, event_type)
             if result is not None:
                 runs: Final = bool(cast(object, result)) or (  # cast-ok: helper

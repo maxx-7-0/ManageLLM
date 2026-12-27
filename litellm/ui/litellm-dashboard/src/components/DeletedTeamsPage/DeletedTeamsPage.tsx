@@ -21,13 +21,6 @@ export default function DeletedTeamsPage() {
 
   return (
     <PageContent>
-      {!premiumUser && (
-        <Alert className="shrink-0">
-          <Info />
-          <AlertTitle>{t("logs.deletedTeams.page.comingSoonTitle")}</AlertTitle>
-          <AlertDescription>{t("logs.deletedTeams.page.comingSoonDescription")}</AlertDescription>
-        </Alert>
-      )}
       <DeletedTeamsTable
         teams={teamsData?.teams ?? []}
         isLoading={isLoading}

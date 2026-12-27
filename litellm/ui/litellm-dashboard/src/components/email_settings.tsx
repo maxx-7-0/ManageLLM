@@ -131,7 +131,7 @@ const EmailSettings: React.FC<EmailSettingsProps> = ({ accessToken, premiumUser,
             .map((alert, index) => (
               <div key={index} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {Object.entries(alert.variables ?? {}).map(([key, value]) => {
-                  const isLocked = !premiumUser && PREMIUM_ONLY_FIELDS.includes(key);
+                  const isLocked = false;
                   const isSensitive = SENSITIVE_FIELD_PATTERN.test(key);
                   const isVisible = visibleFields[key] || false;
                   return (

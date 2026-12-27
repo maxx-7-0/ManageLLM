@@ -72,8 +72,6 @@ exclude = [
     "litellm/runtime",
     "litellm/runtime/**",
     "litellm/schema.prisma",
-    "litellm/enterprise",
-    "litellm/enterprise/**",
     "litellm/proxy-extras",
     "litellm/proxy-extras/**",
     "litellm/packaging",

@@ -148,18 +148,12 @@ def validate_rollover_budget_patch(
 
 def validate_team_model_max_budget(
     model_max_budget: Mapping[str, BudgetConfig] | None,
-    premium_user: bool,
+    premium_user: bool = False,
 ) -> None:
     """Reject a team `model_max_budget` the limiter could not enforce (no duration, bad cap, tpm/rpm limits)."""
+    del premium_user
     if not model_max_budget:
         return
-    if premium_user is not True:
-        raise HTTPException(
-            status_code=403,
-            detail={
-                "error": f"Setting model_max_budget on a team is an enterprise feature. {CommonProxyErrors.not_premium_user.value}"
-            },
-        )
     for model_name, budget_config in model_max_budget.items():
         if not model_name.strip():
             raise HTTPException(
@@ -669,10 +663,8 @@ def _passthrough_route_grants(value: object) -> Sequence[str] | None:
 def _requires_premium_user(field_name: str, value: object) -> bool:
     if field_name not in LiteLLM_ManagementEndpoint_MetadataFields_Premium or not value:
         return False
-    if field_name != "allowed_passthrough_routes":
-        return True
-    routes: Final = _passthrough_route_grants(value)
-    return routes is None or not all(_proxy_credential_route(route) for route in routes)
+    # custom_gateway/ hook: team_member_key_duration requires apply_enterprise_key_management_params
+    return field_name == "team_member_key_duration"
 
 
 def _stored_metadata_value(field_name: str, value: object) -> object:

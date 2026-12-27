@@ -1610,9 +1610,6 @@ async def get_global_spend_report(
                 "Database not connected. Connect a database to your proxy - https://docs.litellm.ai/docs/simple_proxy#managing-auth---virtual-keys"
             )
 
-        if premium_user is not True:
-            verbose_proxy_logger.debug("accessing /spend/report but not a premium user")
-            raise ValueError("/spend/report endpoint " + CommonProxyErrors.not_premium_user.value)
         customer_filter: Final = customer_id or None
         filters_from_3: Final = spend_log_equality_filters(team_id or None, customer_filter, first_param=3)
         filters_from_4: Final = spend_log_equality_filters(team_id or None, customer_filter, first_param=4)
@@ -1922,17 +1919,12 @@ _ORG_SPEND_REPORT_SQL = """
 
 
 def _spend_report_prereqs() -> PrismaClient:
-    from litellm.proxy.proxy_server import premium_user, prisma_client
+    from litellm.proxy.proxy_server import prisma_client
 
     if prisma_client is None:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=CommonProxyErrors.db_not_connected_error.value,
-        )
-    if premium_user is not True:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="/spend/report endpoint " + CommonProxyErrors.not_premium_user.value,
         )
     return prisma_client
 

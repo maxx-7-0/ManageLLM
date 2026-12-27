@@ -755,10 +755,7 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
             </div>
 
             <div>
-              <FieldLabel>
-                {t("modelInfoEditForm.fields.team.label")}
-                {!premiumUser && <Hint text={t("addModel.addModelForm.teamByokEnterpriseOnly")} />}
-              </FieldLabel>
+              <FieldLabel>{t("modelInfoEditForm.fields.team.label")}</FieldLabel>
               {isEditing ? (
                 <FormField control={form.control} name="team_id">
                   {({ id, value, onChange, onBlur }) => (
@@ -768,7 +765,6 @@ const ModelInfoEditForm: React.FC<ModelInfoEditFormProps> = ({
                       onChange={onChange}
                       onBlur={onBlur}
                       teams={teams}
-                      disabled={!premiumUser}
                     />
                   )}
                 </FormField>

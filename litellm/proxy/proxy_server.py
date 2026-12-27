@@ -1346,20 +1346,8 @@ from fastapi.security.api_key import APIKeyHeader
 from litellm.proxy.scalar_reference import mount_api_references
 from litellm.proxy.ui_static import mount_admin_ui
 
-# import enterprise folder
+# custom_gateway/ hook: register custom routes and proxy config extensions
 enterprise_router = APIRouter()
-try:
-    # when using litellm cli
-    from litellm.proxy import enterprise
-except Exception:
-    # when using litellm docker image
-    try:
-        from litellm import enterprise
-    except Exception:
-        pass
-
-###################
-# Import enterprise routes
 try:
     from litellm_enterprise.proxy.enterprise_routes import router as _enterprise_router
     from litellm_enterprise.proxy.proxy_server import EnterpriseProxyConfig
@@ -1368,7 +1356,6 @@ try:
     enterprise_proxy_config: EnterpriseProxyConfig | None = EnterpriseProxyConfig()
 except ImportError:
     enterprise_proxy_config = None
-###################
 
 server_root_path: Final = get_server_root_path()
 _license_check = LicenseCheck()
@@ -1464,17 +1451,13 @@ ui_message += "\n\n💸 [```LiteLLM Model Cost Map```](https://models.litellm.ai
 
 ui_message += f"\n\n🔎 [```LiteLLM Model Hub```]({model_hub_link}). See available models on the proxy. [**Docs**](https://docs.litellm.ai/docs/proxy/ai_hub)"
 
-### CUSTOM BRANDING [ENTERPRISE FEATURE] ###
-title: Final = os.getenv("DOCS_TITLE", "LiteLLM API") if premium_user else "LiteLLM API"
+### CUSTOM BRANDING ###
+title: Final = os.getenv("DOCS_TITLE", "LiteLLM API")
 
 _title: Final = title
-_description: Final = (
-    os.getenv(
-        "DOCS_DESCRIPTION",
-        f"Enterprise Edition \n\nProxy Server to call 100+ LLMs in the OpenAI format.\n\n{ui_message}",
-    )
-    if premium_user
-    else f"Proxy Server to call 100+ LLMs in the OpenAI format.\n\n{ui_message}"
+_description: Final = os.getenv(
+    "DOCS_DESCRIPTION",
+    f"Proxy Server to call 100+ LLMs in the OpenAI format.\n\n{ui_message}",
 )
 
 
@@ -2578,9 +2561,7 @@ from litellm.integrations.otel.mount import (
 
 
 def _max_request_body_bytes(scope: Scope) -> int | None:
-    return max_request_size_bytes(
-        scope, configured_max_request_size_mb() if premium_user is True else None, _ROUTE_MAX_REQUEST_SIZE_MB
-    )
+    return max_request_size_bytes(scope, configured_max_request_size_mb(), _ROUTE_MAX_REQUEST_SIZE_MB)
 
 
 instrument_fastapi_app(app, max_request_body_bytes=_max_request_body_bytes)
@@ -2747,7 +2728,7 @@ def custom_openapi():
     return app.openapi_schema
 
 
-if os.getenv("DOCS_FILTERED", "False") == "True" and premium_user:
+if os.getenv("DOCS_FILTERED", "False") == "True":
     app.openapi = custom_openapi
     serve_openapi_off_the_event_loop(app, _openapi_inputs, _build_docs_filtered_openapi_schema)
 else:
@@ -3122,7 +3103,7 @@ _ROUTE_MAX_REQUEST_SIZE_MB: Final[Mapping[tuple[str, str], float]] = MappingProx
 
 app.add_middleware(
     RequestBodyDecompressionMiddleware,
-    get_max_request_size_mb=lambda: configured_max_request_size_mb() if premium_user is True else None,
+    get_max_request_size_mb=configured_max_request_size_mb,
     route_max_request_size_mb=_ROUTE_MAX_REQUEST_SIZE_MB,
 )
 app.add_middleware(
@@ -8177,11 +8158,7 @@ class ProxyConfig:
             ## ADMIN UI ACCESS ##
             ui_access_mode = general_settings.get("ui_access_mode", "all")  # can be either ["admin_only" or "all"]
             ### ALLOWED IP ###
-            allowed_ips: Final = general_settings.get("allowed_ips", None)
-            if allowed_ips is not None and premium_user is False:
-                raise ValueError(
-                    "allowed_ips is an Enterprise Feature. Please add a valid LITELLM_LICENSE to your environment."
-                )
+            _ = general_settings.get("allowed_ips", None)
             ## BUDGET RESCHEDULER ##
             proxy_budget_rescheduler_min_time = general_settings.get(
                 "proxy_budget_rescheduler_min_time", proxy_budget_rescheduler_min_time
@@ -8230,9 +8207,7 @@ class ProxyConfig:
             ### SSRF URL VALIDATION SETTINGS ###
             _apply_ssrf_general_settings(general_settings)
 
-            ## check if user has set a premium feature in general_settings
-            if general_settings.get("enforced_params") is not None and premium_user is not True:
-                raise ValueError("Trying to use `enforced_params`" + CommonProxyErrors.not_premium_user.value)
+            ## enforced_params is pure MIT in ManageLLM
 
         router_params: Final[dict] = {
             "cache_responses": litellm.cache is not None,  # cache if user passed in cache values
@@ -8621,12 +8596,10 @@ class ProxyConfig:
             model.model_info["db_model"] = True
             model.model_info["blocked"] = bool(getattr(model, "blocked", False))
 
-        if premium_user is True:
-            # seeing "created_at", "updated_at", "created_by", "updated_by" is a LiteLLM Enterprise Feature
-            model.model_info["created_at"] = getattr(model, "created_at", None)
-            model.model_info["updated_at"] = getattr(model, "updated_at", None)
-            model.model_info["created_by"] = getattr(model, "created_by", None)
-            model.model_info["updated_by"] = getattr(model, "updated_by", None)
+        model.model_info["created_at"] = getattr(model, "created_at", None)
+        model.model_info["updated_at"] = getattr(model, "updated_at", None)
+        model.model_info["created_by"] = getattr(model, "created_by", None)
+        model.model_info["updated_by"] = getattr(model, "updated_by", None)
 
         if model.model_info is not None and isinstance(model.model_info, dict):
             if "id" not in model.model_info:
@@ -13557,6 +13530,7 @@ class ProxyStartupEvent:
                 verbose_proxy_logger.info("Batch cost check job scheduled successfully")
 
             except Exception as e:
+                # custom_gateway/ hook: provide CheckBatchCost background job
                 verbose_proxy_logger.debug("Failed to setup batch cost checking: %s", e)
                 verbose_proxy_logger.debug(
                     "Checking batch cost for LiteLLM Managed Files is an Enterprise Feature. Skipping..."
@@ -13586,6 +13560,7 @@ class ProxyStartupEvent:
                 verbose_proxy_logger.info("Responses cost check job scheduled successfully")
 
             except Exception as e:
+                # custom_gateway/ hook: provide CheckResponsesCost background job
                 verbose_proxy_logger.debug("Failed to setup responses cost checking: %s", e)
                 verbose_proxy_logger.debug(
                     "Checking responses cost for LiteLLM Managed Files is an Enterprise Feature. Skipping..."
@@ -13787,6 +13762,7 @@ class ProxyStartupEvent:
             )
         except Exception as e:  # noqa: BLE001  # a setup failure must not stop later background jobs registering
             if isinstance(e, ModuleNotFoundError) and e.name == "litellm_enterprise":
+                # custom_gateway/ hook: provide BaseEmailLogger for key expiry alerts
                 verbose_proxy_logger.debug("Enterprise package not installed, skipping key expiry alerts")
             else:
                 verbose_proxy_logger.exception("Failed to set up key expiry alert job")
@@ -21759,7 +21735,7 @@ async def alerting_settings(
                     field_default,
                 ),
                 field_default_value=field_default,
-                premium_field=(True if field_name == "region_outage_alert_ttl" else False),
+                premium_field=False,
             )
             return_val.append(_response_obj)
     return return_val
@@ -25325,7 +25301,7 @@ app.router.routes = hot_routes_first(app.router.routes)
 app.add_middleware(
     RequestSizeLimitMiddleware,
     get_max_request_size_mb=configured_max_request_size_mb,
-    is_request_size_limit_enabled=lambda: premium_user is True,
+    is_request_size_limit_enabled=lambda: True,
     route_max_request_size_mb=_ROUTE_MAX_REQUEST_SIZE_MB,
 )
 app.add_middleware(

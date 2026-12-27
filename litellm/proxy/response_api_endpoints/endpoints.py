@@ -1159,6 +1159,7 @@ def _background_cost_check() -> _BackgroundCostCheck | None:
     try:
         from litellm_enterprise.proxy.common_utils.check_responses_cost import CheckResponsesCost
     except ImportError:
+        # custom_gateway/ hook: provide CheckResponsesCost implementation
         return None
 
     return CheckResponsesCost(  # pyright: ignore[reportUnknownVariableType]  # litellm_enterprise is absent from the type-check venv

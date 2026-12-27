@@ -126,7 +126,7 @@ export default function KeyInfoView({
   const { t, i18n: locale } = useTranslation();
   const { accessToken, userId: userID, userRole, premiumUser, isViewOnly } = useAuthorized();
   const controlPlane = useControlPlane();
-  const enterpriseRegenTooltip = premiumUser ? undefined : t("keyDetail.keyInfoView.header.enterpriseOnly");
+  const enterpriseRegenTooltip = undefined;
   const accessGroupNames = useModelAccessGroupNames();
   const { data: accessGroups } = useAccessGroups();
   const activityDateRange = useActivityDateRange();
@@ -694,7 +694,7 @@ export default function KeyInfoView({
             isBlocked={isBlocked}
             canModifyKey={canModifyKey}
             backButtonText={backButtonText}
-            regenerateDisabled={Boolean(controlPlane) || !premiumUser}
+            regenerateDisabled={Boolean(controlPlane)}
             regenerateTooltip={controlPlane ? t("controlPlane.actionUnavailable") : enterpriseRegenTooltip}
             tabs={<KeyTabsList showAutoRouter={hasProxyWideSpendView(userRole)} />}
           />

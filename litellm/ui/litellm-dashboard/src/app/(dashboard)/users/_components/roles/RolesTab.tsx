@@ -34,7 +34,7 @@ export const RolesTab = () => {
   const { data, error, isPending, refetch } = useRoles();
   const remove = useDeleteRole();
   const licenseNoteId = useId();
-  const licensed = useAuthorized().premiumUser === true;
+  const licensed = true;
   const [sorting, setSorting] = useState<SortingState>([]);
   const [viewingId, setViewingId] = useState<string | null>(null);
   const viewing = data?.roles.find(({ role_id }) => role_id === viewingId);

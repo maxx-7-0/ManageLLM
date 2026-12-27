@@ -114,10 +114,6 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ proxySettings }) => {
 
   const handleShowAllowedIPs = async () => {
     try {
-      if (premiumUser !== true) {
-        toast.fromError(t("adminPanel.page.toasts.premiumRequired"));
-        return;
-      }
       if (accessToken) {
         const data = await getAllowedIPs(accessToken);
         setAllowedIPs(data && data.length > 0 ? data : [all_ip_address_allowed]);
@@ -129,9 +125,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ proxySettings }) => {
       toast.fromError(t("adminPanel.page.toasts.fetchIpsFailed", { error: String(error) }));
       setAllowedIPs([all_ip_address_allowed]);
     } finally {
-      if (premiumUser === true) {
-        setIsAllowedIPModalVisible(true);
-      }
+      setIsAllowedIPModalVisible(true);
     }
   };
 
@@ -178,7 +172,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ proxySettings }) => {
   const handleAddSSOOk = () => {
     setIsAddSSOModalVisible(false);
     form.reset(emptySSOSettingsFormValues);
-    if (accessToken && premiumUser) {
+    if (accessToken) {
       checkSSOConfiguration();
     }
   };
@@ -195,21 +189,21 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ proxySettings }) => {
 
   const handleInstructionsOk = () => {
     setIsInstructionsModalVisible(false);
-    if (accessToken && premiumUser) {
+    if (accessToken) {
       checkSSOConfiguration();
     }
   };
 
   const handleInstructionsCancel = () => {
     setIsInstructionsModalVisible(false);
-    if (accessToken && premiumUser) {
+    if (accessToken) {
       checkSSOConfiguration();
     }
   };
 
   useEffect(() => {
     checkSSOConfiguration();
-  }, [accessToken, premiumUser, checkSSOConfiguration]);
+  }, [accessToken, checkSSOConfiguration]);
 
   const handleUIAccessControlOk = () => {
     setIsUIAccessControlModalVisible(false);
@@ -259,11 +253,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ proxySettings }) => {
               <div>
                 <Button
                   style={{ width: "150px" }}
-                  onClick={() =>
-                    premiumUser === true
-                      ? setIsUIAccessControlModalVisible(true)
-                      : toast.fromError(t("adminPanel.page.toasts.uiAccessControlPremiumRequired"))
-                  }
+                  onClick={() => setIsUIAccessControlModalVisible(true)}
                 >
                   {t("adminPanel.page.security.uiAccessControl")}
                 </Button>

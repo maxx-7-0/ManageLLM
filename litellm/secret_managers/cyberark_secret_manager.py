@@ -61,10 +61,7 @@ class CyberArkSecretManager(BaseSecretManager):
         self.cache = InMemoryCache(default_ttl=_refresh_interval)
         self._cache_guard: Final = CacheWriteGuard()
 
-        if premium_user is not True:
-            raise ValueError(
-                f"CyberArk secret manager is only available for premium users. {CommonProxyErrors.not_premium_user.value}"
-            )
+        del premium_user
 
         if not self.ssl_verify:
             verbose_logger.warning(

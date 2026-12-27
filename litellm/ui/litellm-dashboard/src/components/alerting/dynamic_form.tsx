@@ -108,17 +108,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({
             <p className="text-sm">{value.field_name}</p>
             <p className="mt-1 text-[0.65rem] italic text-muted-foreground">{value.field_description}</p>
           </TableCell>
-          {value.premium_field && !premiumUser ? (
-            <TableCell>
-              <Button className="flex items-center justify-center">
-                <a href="https://forms.gle/W3U4PZpJGFHWtHyA9" target="_blank">
-                  {t("loggingAndAlerts.alerting.enterpriseFeature")}
-                </a>
-              </Button>
-            </TableCell>
-          ) : (
-            <TableCell>{renderControl(value)}</TableCell>
-          )}
+          <TableCell>{renderControl(value)}</TableCell>
           <TableCell>{renderStorageBadge(value)}</TableCell>
           <TableCell>
             <Button

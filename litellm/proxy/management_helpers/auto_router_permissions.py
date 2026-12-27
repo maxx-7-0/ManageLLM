@@ -162,8 +162,7 @@ def member_may_manage_auto_routers(*, user_api_key_dict: UserAPIKeyAuth, team: L
 def authorize_member_auto_router_team(
     *, user_api_key_dict: UserAPIKeyAuth, team: LiteLLM_TeamTable, premium_user: bool
 ) -> None:
-    if not premium_user:
-        raise HTTPException(status_code=403, detail=CommonProxyErrors.not_premium_user.value)
+    del premium_user
     if not member_may_manage_auto_routers(user_api_key_dict=user_api_key_dict, team=team):
         raise HTTPException(status_code=403, detail="This team does not allow you to manage your own auto routers.")
 

@@ -2567,17 +2567,12 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                     control={form.control}
                     name="allowed_passthrough_routes"
                     label={
-                      !premiumUser
+                      !is_proxy_admin
                         ? labelWithHint(
                             t("teams.teamInfo.editForm.passThroughRoutes"),
-                            t("teams.teamInfo.editForm.passThroughRoutesPremiumHint"),
+                            t("teams.teamInfo.editForm.passThroughRoutesAdminOnlyHint"),
                           )
-                        : !is_proxy_admin
-                          ? labelWithHint(
-                              t("teams.teamInfo.editForm.passThroughRoutes"),
-                              t("teams.teamInfo.editForm.passThroughRoutesAdminOnlyHint"),
-                            )
-                          : t("teams.teamInfo.editForm.passThroughRoutes")
+                        : t("teams.teamInfo.editForm.passThroughRoutes")
                     }
                   >
                     {({ value, onChange }) => (
@@ -2586,7 +2581,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                         onChange={onChange}
                         accessToken={accessToken || ""}
                         placeholder={t("teams.teamInfo.editForm.passThroughRoutesPlaceholder")}
-                        disabled={!premiumUser || !is_proxy_admin}
+                        disabled={!is_proxy_admin}
                       />
                     )}
                   </FormField>
@@ -2712,11 +2707,7 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                     control={form.control}
                     name="secret_manager_settings"
                     label={t("teams.teamInfo.editForm.secretManagerSettings")}
-                    description={
-                      premiumUser
-                        ? t("teams.teamInfo.editForm.secretManagerSettingsDescription")
-                        : t("teams.teamInfo.editForm.secretManagerSettingsPremiumHint")
-                    }
+                    description={t("teams.teamInfo.editForm.secretManagerSettingsDescription")}
                   >
                     {({ ref, value, ...field }) => (
                       <Textarea
@@ -2725,7 +2716,6 @@ const TeamInfoView: React.FC<TeamInfoProps> = ({
                         value={value ?? ""}
                         rows={6}
                         placeholder={codeSamples.teams.vaultConfigJson}
-                        disabled={!premiumUser}
                       />
                     )}
                   </FormField>

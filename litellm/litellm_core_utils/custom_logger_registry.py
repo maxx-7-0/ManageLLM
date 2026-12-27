@@ -124,6 +124,12 @@ class CustomLoggerRegistry:
         "newrelic": NewRelicLogger,
     }
 
+    from litellm.integrations.generic_api.generic_api_callback import (
+        GenericAPILogger,
+    )
+
+    CALLBACK_CLASS_STR_TO_CLASS_TYPE["generic_api"] = GenericAPILogger
+
     try:
         from litellm_enterprise.enterprise_callbacks.pagerduty.pagerduty import (
             PagerDutyAlerting,
@@ -138,20 +144,16 @@ class CustomLoggerRegistry:
             SMTPEmailLogger,
         )
 
-        from litellm.integrations.generic_api.generic_api_callback import (
-            GenericAPILogger,
-        )
-
         enterprise_loggers = {
             "pagerduty": PagerDutyAlerting,
-            "generic_api": GenericAPILogger,
             "resend_email": ResendEmailLogger,
             "sendgrid_email": SendGridEmailLogger,
             "smtp_email": SMTPEmailLogger,
         }
         CALLBACK_CLASS_STR_TO_CLASS_TYPE.update(enterprise_loggers)
     except ImportError:
-        pass  # enterprise not installed
+        # custom_gateway/ hook: register custom PagerDuty and v2 email alerting loggers
+        pass
 
     @classmethod
     def get_callback_str_from_class_type(cls, class_type: type) -> str | None:

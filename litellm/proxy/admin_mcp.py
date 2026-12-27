@@ -232,9 +232,7 @@ def _configured_key_header() -> bytes | None:
 
 
 def _require_enterprise_license() -> None:
-    from litellm.proxy.utils import require_enterprise_license
-
-    require_enterprise_license("Hosted admin MCP")
+    return
 
 
 async def _authorize_hosted_caller(

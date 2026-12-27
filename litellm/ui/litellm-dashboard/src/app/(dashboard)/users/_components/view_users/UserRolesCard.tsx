@@ -68,7 +68,7 @@ const AssignedRoleTable = ({ roles, disabled, onRemove }: AssignedRoleTableProps
 export const UserRolesCard = ({ userId }: { userId: string }) => {
   const { t } = useTranslation();
   const licenseNoteId = useId();
-  const licensed = useAuthorized().premiumUser === true;
+  const licensed = true;
   const assigned = useUserRoles(userId);
   const available = useRoles();
   const assign = useAssignRole();

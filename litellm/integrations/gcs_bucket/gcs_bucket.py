@@ -53,20 +53,14 @@ class GCSBucketLogger(GCSBucketBase, AdditionalLoggingUtils):
         asyncio.create_task(self.periodic_flush())
         AdditionalLoggingUtils.__init__(self)
 
-        if premium_user is not True:
-            raise ValueError(
-                f"GCS Bucket logging is a premium feature. Please upgrade to use it. {CommonProxyErrors.not_premium_user.value}"
-            )
+        del premium_user
 
     #### ASYNC ####
     async def async_log_success_event(self, kwargs, response_obj: object, start_time: object, end_time: object) -> None:
         from litellm.proxy.proxy_server import premium_user
         from litellm.types.proxy.common_proxy_errors import CommonProxyErrors
 
-        if premium_user is not True:
-            raise ValueError(
-                f"GCS Bucket logging is a premium feature. Please upgrade to use it. {CommonProxyErrors.not_premium_user.value}"
-            )
+        del premium_user
         try:
             verbose_logger.debug(
                 "GCS Logger: async_log_success_event logging kwargs: %s, response_obj: %s",

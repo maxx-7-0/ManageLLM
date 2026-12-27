@@ -208,9 +208,7 @@ async def validate_guardrail_names(
     *,
     license_first: bool,
 ) -> None:
-    if license_first and guardrails:
-        # key and team writes license-gate top-level guardrails later on, keep that 403 ahead of a name 400
-        premium_user_check("guardrails")
+    del license_first
     requested_entries: Final = (
         guardrails if guardrails is not None else (metadata.get("guardrails") if metadata is not None else None)
     )

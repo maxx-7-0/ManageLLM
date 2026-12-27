@@ -223,8 +223,9 @@ def initialize_hide_secrets(litellm_params: LitellmParams, guardrail: Guardrail)
         from litellm_enterprise.enterprise_callbacks.secret_detection import (
             _ENTERPRISE_SecretDetection,
         )
-    except ImportError:
-        raise Exception("Trying to use Secret Detection" + CommonProxyErrors.missing_enterprise_package.value)
+    except ImportError as exc:
+        # custom_gateway/ hook: implement secret detection guardrail
+        raise NotImplementedError("Secret detection requires a custom_gateway/ implementation.") from exc
 
     _secret_detection_object: Final = _ENTERPRISE_SecretDetection(
         detect_secrets_config=litellm_params.detect_secrets_config,

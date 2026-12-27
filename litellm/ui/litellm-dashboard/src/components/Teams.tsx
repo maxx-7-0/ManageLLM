@@ -1026,11 +1026,7 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, isViewOnly 
                           control={form.control}
                           name="secret_manager_settings"
                           label={t("teams.page.create.fields.secretManagerSettings.label")}
-                          description={
-                            premiumUser
-                              ? t("teams.page.create.fields.secretManagerSettings.premiumDescription")
-                              : t("teams.page.create.fields.secretManagerSettings.upgradeDescription")
-                          }
+                          description={t("teams.page.create.fields.secretManagerSettings.premiumDescription")}
                         >
                           {({ ref, value, ...field }) => (
                             <Textarea
@@ -1039,7 +1035,6 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, isViewOnly 
                               value={value ?? ""}
                               rows={4}
                               placeholder={codeSamples.teams.vaultConfigJson}
-                              disabled={!premiumUser}
                             />
                           )}
                         </FormField>
@@ -1073,16 +1068,11 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, isViewOnly 
                               t("teams.page.create.fields.disableGlobalGuardrails.label"),
                               t("teams.page.create.fields.disableGlobalGuardrails.hint"),
                             )}
-                            description={
-                              premiumUser
-                                ? t("teams.page.create.fields.disableGlobalGuardrails.premiumDescription")
-                                : t("teams.page.create.fields.disableGlobalGuardrails.upgradeDescription")
-                            }
+                            description={t("teams.page.create.fields.disableGlobalGuardrails.premiumDescription")}
                           >
                             {({ id, value, onChange }) => (
                               <Switch
                                 id={id}
-                                disabled={!premiumUser}
                                 checked={value === true}
                                 onCheckedChange={onChange}
                               />
@@ -1169,17 +1159,12 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, isViewOnly 
                           name="allowed_passthrough_routes"
                           className="mt-8"
                           label={
-                            !premiumUser
+                            !isProxyAdminRole(userRole || "")
                               ? labelWithHint(
                                   t("teams.page.create.fields.passThroughRoutes.label"),
-                                  t("teams.page.create.fields.passThroughRoutes.upgradeHint"),
+                                  t("teams.page.create.fields.passThroughRoutes.proxyAdminOnlyHint"),
                                 )
-                              : !isProxyAdminRole(userRole || "")
-                                ? labelWithHint(
-                                    t("teams.page.create.fields.passThroughRoutes.label"),
-                                    t("teams.page.create.fields.passThroughRoutes.proxyAdminOnlyHint"),
-                                  )
-                                : t("teams.page.create.fields.passThroughRoutes.label")
+                              : t("teams.page.create.fields.passThroughRoutes.label")
                           }
                         >
                           {({ value, onChange }) => (
@@ -1188,7 +1173,7 @@ const Teams: React.FC<TeamProps> = ({ accessToken, userID, userRole, isViewOnly 
                               onChange={onChange}
                               accessToken={accessToken || ""}
                               placeholder={t("teams.page.create.fields.passThroughRoutes.placeholder")}
-                              disabled={!premiumUser || !isProxyAdminRole(userRole || "")}
+                              disabled={!isProxyAdminRole(userRole || "")}
                             />
                           )}
                         </FormField>

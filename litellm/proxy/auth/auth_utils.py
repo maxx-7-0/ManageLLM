@@ -1593,11 +1593,9 @@ def route_in_additonal_public_routes(current_route: str):
         public_routes: ["LiteLLMRoutes.public_routes", "/spend/calculate", "/api/*"]
     ```
     """
-    from litellm.proxy.proxy_server import general_settings, premium_user
+    from litellm.proxy.proxy_server import general_settings
 
     try:
-        if premium_user is not True:
-            return False
         if general_settings is None:
             return False
 
@@ -1812,15 +1810,7 @@ async def check_if_request_size_is_safe(request: Request) -> bool:
         ProxyException: If the request size is too large
 
     """
-    from litellm.proxy.proxy_server import configured_max_request_size_mb, general_settings, premium_user
-
-    if premium_user is not True:
-        if general_settings.get("max_request_size_mb") is not None:
-            verbose_proxy_logger.warning(
-                "using max_request_size_mb - not checking -  this is an enterprise only feature. %s",
-                CommonProxyErrors.not_premium_user.value,
-            )
-        return True
+    from litellm.proxy.proxy_server import configured_max_request_size_mb
 
     max_request_size_mb: Final = configured_max_request_size_mb()
 
@@ -1874,18 +1864,10 @@ async def check_response_size_is_safe(response: object) -> bool:
 
     """
 
-    from litellm.proxy.proxy_server import general_settings, premium_user
+    from litellm.proxy.proxy_server import general_settings
 
     max_response_size_mb: Final = general_settings.get("max_response_size_mb", None)
     if max_response_size_mb is not None:
-        # Check if premium user
-        if premium_user is not True:
-            verbose_proxy_logger.warning(
-                "using max_response_size_mb - not checking -  this is an enterprise only feature. %s",
-                CommonProxyErrors.not_premium_user.value,
-            )
-            return True
-
         response_size_mb: Final = bytes_to_mb(bytes_value=sys.getsizeof(response))
         verbose_proxy_logger.debug("response size in MB=%s", response_size_mb)
         if response_size_mb > max_response_size_mb:

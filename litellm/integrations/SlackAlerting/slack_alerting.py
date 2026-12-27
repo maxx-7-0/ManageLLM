@@ -1388,11 +1388,8 @@ Model Info:
         email_logo_url: str | None = None,
         email_support_contact: str | None = None,
     ):
-        from litellm.proxy.proxy_server import CommonProxyErrors, premium_user
-
-        if premium_user is not True:
-            if email_logo_url is not None or email_support_contact is not None:
-                raise ValueError(f"Trying to Customize Email Alerting\n {CommonProxyErrors.not_premium_user.value}")
+        del email_logo_url, email_support_contact
+        return
 
     async def _construct_user_invitation_link(
         self, recipient_user_id: str | None, base_url: str, invited_by_proxy_admin: str | None = None

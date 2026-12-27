@@ -243,13 +243,11 @@ def initialize_callbacks_on_proxy(
                     from litellm_enterprise.enterprise_callbacks.llama_guard import (
                         _ENTERPRISE_LlamaGuard,
                     )
-                except ImportError:
-                    raise Exception(
-                        "MissingTrying to use Llama Guard" + CommonProxyErrors.missing_enterprise_package.value
-                    )
-
-                if premium_user is not True:
-                    raise Exception("Trying to use Llama Guard" + CommonProxyErrors.not_premium_user.value)
+                except ImportError as exc:
+                    # custom_gateway/ hook: implement llamaguard_moderations callback
+                    raise NotImplementedError(
+                        "llamaguard_moderations requires a custom_gateway/ implementation."
+                    ) from exc
 
                 llama_guard_object = _ENTERPRISE_LlamaGuard()
                 imported_list.append(
@@ -262,13 +260,9 @@ def initialize_callbacks_on_proxy(
                     from litellm_enterprise.enterprise_callbacks.secret_detection import (
                         _ENTERPRISE_SecretDetection,
                     )
-                except ImportError:
-                    raise Exception(
-                        "Trying to use Secret Detection" + CommonProxyErrors.missing_enterprise_package.value
-                    )
-
-                if premium_user is not True:
-                    raise Exception("Trying to use secret hiding" + CommonProxyErrors.not_premium_user.value)
+                except ImportError as exc:
+                    # custom_gateway/ hook: implement hide_secrets callback
+                    raise NotImplementedError("hide_secrets requires a custom_gateway/ implementation.") from exc
 
                 _secret_detection_object = _ENTERPRISE_SecretDetection()
                 imported_list.append(
@@ -281,14 +275,11 @@ def initialize_callbacks_on_proxy(
                     from litellm.enterprise.enterprise_hooks.openai_moderation import (
                         ENTERPRISE_OpenAI_Moderation,
                     )
-                except ImportError:
-                    raise Exception(
-                        "Trying to use OpenAI Moderations Check,"
-                        + CommonProxyErrors.missing_enterprise_package_docker.value
-                    )
-
-                if premium_user is not True:
-                    raise Exception("Trying to use OpenAI Moderations Check" + CommonProxyErrors.not_premium_user.value)
+                except ImportError as exc:
+                    # custom_gateway/ hook: implement openai_moderations callback
+                    raise NotImplementedError(
+                        "openai_moderations requires a custom_gateway/ implementation."
+                    ) from exc
 
                 openai_moderations_object = ENTERPRISE_OpenAI_Moderation()
                 imported_list.append(openai_moderations_object)
@@ -316,14 +307,11 @@ def initialize_callbacks_on_proxy(
                     from litellm.enterprise.enterprise_hooks.google_text_moderation import (
                         ENTERPRISE_GoogleTextModeration,
                     )
-                except ImportError:
-                    raise Exception(
-                        "Trying to use Google Text Moderation,"
-                        + CommonProxyErrors.missing_enterprise_package_docker.value
-                    )
-
-                if premium_user is not True:
-                    raise Exception("Trying to use Google Text Moderation" + CommonProxyErrors.not_premium_user.value)
+                except ImportError as exc:
+                    # custom_gateway/ hook: implement google_text_moderation callback
+                    raise NotImplementedError(
+                        "google_text_moderation requires a custom_gateway/ implementation."
+                    ) from exc
 
                 google_text_moderation_obj = ENTERPRISE_GoogleTextModeration()
                 imported_list.append(google_text_moderation_obj)
@@ -332,11 +320,11 @@ def initialize_callbacks_on_proxy(
                     from litellm_enterprise.enterprise_callbacks.llm_guard import (
                         _ENTERPRISE_LLMGuard,
                     )
-                except ImportError:
-                    raise Exception("Trying to use Llm Guard" + CommonProxyErrors.missing_enterprise_package.value)
-
-                if premium_user is not True:
-                    raise Exception("Trying to use Llm Guard" + CommonProxyErrors.not_premium_user.value)
+                except ImportError as exc:
+                    # custom_gateway/ hook: implement llmguard_moderations callback
+                    raise NotImplementedError(
+                        "llmguard_moderations requires a custom_gateway/ implementation."
+                    ) from exc
 
                 llm_guard_moderation_obj = _ENTERPRISE_LLMGuard()
                 imported_list.append(
@@ -349,13 +337,11 @@ def initialize_callbacks_on_proxy(
                     from litellm.enterprise.enterprise_hooks.blocked_user_list import (
                         ENTERPRISE_BlockedUserList,
                     )
-                except ImportError:
-                    raise Exception(
-                        "Trying to use Blocked User List" + CommonProxyErrors.missing_enterprise_package_docker.value
-                    )
-
-                if premium_user is not True:
-                    raise Exception("Trying to use ENTERPRISE BlockedUser" + CommonProxyErrors.not_premium_user.value)
+                except ImportError as exc:
+                    # custom_gateway/ hook: implement blocked_user_check callback
+                    raise NotImplementedError(
+                        "blocked_user_check requires a custom_gateway/ implementation."
+                    ) from exc
 
                 blocked_user_list = ENTERPRISE_BlockedUserList(prisma_client=prisma_client)
                 imported_list.append(blocked_user_list)
@@ -364,13 +350,9 @@ def initialize_callbacks_on_proxy(
                     from litellm.enterprise.enterprise_hooks.banned_keywords import (
                         ENTERPRISE_BannedKeywords,
                     )
-                except ImportError:
-                    raise Exception(
-                        "Trying to use Banned Keywords" + CommonProxyErrors.missing_enterprise_package_docker.value
-                    )
-
-                if premium_user is not True:
-                    raise Exception("Trying to use ENTERPRISE BannedKeyword" + CommonProxyErrors.not_premium_user.value)
+                except ImportError as exc:
+                    # custom_gateway/ hook: implement banned_keywords callback
+                    raise NotImplementedError("banned_keywords requires a custom_gateway/ implementation.") from exc
 
                 banned_keywords_obj = ENTERPRISE_BannedKeywords()
                 imported_list.append(banned_keywords_obj)

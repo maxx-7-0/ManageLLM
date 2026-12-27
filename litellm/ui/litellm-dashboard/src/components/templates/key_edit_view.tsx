@@ -594,7 +594,7 @@ function KeyEditSession({
 
           <ModelMaxBudgetField
             key={keyData.token}
-            premiumUser={premiumUser}
+            premiumUser={true}
             value={modelBudget.value}
             onChange={modelBudget.setValue}
             availableModels={availableModels}
@@ -765,7 +765,6 @@ function KeyEditSession({
                     onChange={onChange}
                     value={value as string[] | undefined}
                     accessToken={accessToken}
-                    disabled={!premiumUser}
                   />
                 ) : (
                   <div />
@@ -790,14 +789,7 @@ function KeyEditSession({
             <FormField
               control={form.control}
               name="prompts"
-              label={
-                premiumUser
-                  ? t("keyDetail.keyEditView.fields.prompts")
-                  : labelWithHint(
-                      t("keyDetail.keyEditView.fields.prompts"),
-                      t("keyDetail.keyEditView.fields.promptsPremiumHint"),
-                    )
-              }
+              label={t("keyDetail.keyEditView.fields.prompts")}
             >
               {({ value, onChange, id }) => (
                 <TagsInput
@@ -805,9 +797,8 @@ function KeyEditSession({
                   value={(value as string[] | undefined) ?? []}
                   onValueChange={onChange}
                   options={promptsList.map((name) => ({ value: name, label: name }))}
-                  disabled={!premiumUser}
                   placeholder={currentValuePlaceholder(
-                    premiumUser,
+                    true,
                     keyData.metadata?.prompts,
                     t("keyDetail.keyEditView.fields.promptsPremiumPlaceholder"),
                     t("keyDetail.keyEditView.fields.promptsPlaceholder"),
@@ -837,14 +828,7 @@ function KeyEditSession({
           <FormField
             control={form.control}
             name="allowed_passthrough_routes"
-            label={
-              premiumUser
-                ? t("keyDetail.keyEditView.fields.allowedPassThroughRoutes")
-                : labelWithHint(
-                    t("keyDetail.keyEditView.fields.allowedPassThroughRoutes"),
-                    t("keyDetail.keyEditView.fields.allowedPassThroughRoutesPremiumHint"),
-                  )
-            }
+            label={t("keyDetail.keyEditView.fields.allowedPassThroughRoutes")}
           >
             {({ value, onChange }) => (
               <PassThroughRoutesSelector
@@ -852,12 +836,11 @@ function KeyEditSession({
                 onChange={onChange}
                 accessToken={accessToken || ""}
                 placeholder={currentValuePlaceholder(
-                  premiumUser,
+                  true,
                   keyData.metadata?.allowed_passthrough_routes,
                   t("keyDetail.keyEditView.fields.allowedPassThroughRoutesPremiumPlaceholder"),
                   t("keyDetail.keyEditView.fields.allowedPassThroughRoutesPlaceholder"),
                 )}
-                disabled={!premiumUser}
               />
             )}
           </FormField>
