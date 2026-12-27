@@ -1,0 +1,196 @@
+"""
+VerificationToken repository for database operations on LiteLLM_VerificationToken.
+"""
+
+import json
+from collections.abc import Mapping, Sequence
+from types import TracebackType
+from typing import TYPE_CHECKING, Final, Protocol
+
+from pydantic import TypeAdapter
+
+from litellm.constants import UI_SESSION_TOKEN_TEAM_ID
+from litellm.litellm_core_utils.core_helpers import require_attributes
+from litellm.models.verification_token import (
+    LiteLLM_VerificationToken,
+)
+from litellm.repositories import rust_database
+from litellm.repositories.base_repository import (
+    BaseRepository,
+    DbRecord,
+    record_to_dict,
+)
+from litellm.repositories.prisma_protocols import TableActions
+from litellm.rust_bridge._rust import RustKeyRepository
+
+if TYPE_CHECKING:
+    from prisma.models import (
+        LiteLLM_DeletedVerificationToken as PrismaDeletedVerificationToken,
+    )
+    from prisma.models import (
+        LiteLLM_VerificationToken as PrismaVerificationToken,
+    )
+
+
+class _VerificationTokenTables(Protocol):
+    """The two verification token tables this repository reads and writes."""
+
+    @property
+    def litellm_verificationtoken(self) -> TableActions["PrismaVerificationToken"]: ...
+
+    @property
+    def litellm_deletedverificationtoken(self) -> TableActions["PrismaDeletedVerificationToken"]: ...
+
+
+class _VerificationTokenTransactionManager(Protocol):
+    async def __aenter__(self) -> _VerificationTokenTables: ...
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool | None: ...
+
+
+class _PrismaVerificationTokenDb(_VerificationTokenTables, Protocol):
+    def tx(self) -> _VerificationTokenTransactionManager: ...
+
+
+class _PrismaClientView(Protocol):
+    @property
+    def db(self) -> _PrismaVerificationTokenDb: ...
+
+
+_CACHED_KEY: Final[TypeAdapter[Mapping[str, object] | None]] = TypeAdapter(Mapping[str, object] | None)
+
+_JSON_ENCODED_TOKEN_FIELDS: Final = (
+    "aliases",
+    "config",
+    "permissions",
+    "metadata",
+    "model_spend",
+    "model_max_budget",
+    "router_settings",
+    "budget_limits",
+    "litellm_budget_table",
+)
+
+
+class VerificationTokenRepository(BaseRepository[LiteLLM_VerificationToken]):
+    """Repository for verification token (API key) database operations."""
+
+    @property
+    def _db(self) -> _PrismaVerificationTokenDb:
+        return require_attributes(self._connected_client(), _PrismaClientView, "db").db
+
+    @property
+    def table(self) -> TableActions["PrismaVerificationToken"]:
+        return self._db.litellm_verificationtoken
+
+    @property
+    def deleted_table(self) -> TableActions["PrismaDeletedVerificationToken"]:
+        return self._db.litellm_deletedverificationtoken
+
+    @property
+    def model_class(self) -> type[LiteLLM_VerificationToken]:
+        return LiteLLM_VerificationToken
+
+    async def find_for_auth(self, hashed_token: str, *, use_writer: bool = False) -> Mapping[str, object] | None:
+        """The key as auth reads it and as the auth cache holds it, read by the Rust repository: the
+        ``combined_view`` row shaped into ``UserAPIKeyAuth``'s fields, with no object permission nested.
+
+        A hash rotated away from a key within its grace period answers with the active key, so the deprecated
+        token fallback needs no second call. ``use_writer`` reads the writer instead of a replica."""
+        return _CACHED_KEY.validate_python(
+            await rust_database.required_repository(RustKeyRepository).find(hashed_token, use_writer=use_writer)
+        )
+
+    def _to_model(self, record: DbRecord | None) -> LiteLLM_VerificationToken | None:
+        """Convert a database record to a VerificationToken model."""
+        if record is None:
+            return None
+
+        decoded: Final = {
+            field: json.loads(value) if field in _JSON_ENCODED_TOKEN_FIELDS and isinstance(value, str) else value
+            for field, value in record_to_dict(record).items()
+        }
+        organization_id: Final = decoded.get("organization_id")
+        data: Final = (
+            decoded
+            if decoded.get("org_id") is not None or organization_id is None
+            else {**decoded, "org_id": organization_id}
+        )
+
+        return LiteLLM_VerificationToken.model_validate(data)
+
+    async def find_by_id(self, token: str, id_field: str = "token") -> LiteLLM_VerificationToken | None:
+        return await super().find_by_id(token, id_field)
+
+    async def find_by_alias(self, key_alias: str) -> LiteLLM_VerificationToken | None:
+        """Find a token by key alias."""
+        records: Final[Sequence[PrismaVerificationToken]] = await self.table.find_many(where={"key_alias": key_alias})
+        if records:
+            return self._to_model(records[0])
+        return None
+
+    async def find_newest_reusable_key(self, user_id: str, team_id: str | None) -> LiteLLM_VerificationToken | None:
+        records: Final[Sequence[PrismaVerificationToken]] = await self.table.find_many(
+            where={
+                "user_id": user_id,
+                "team_id": team_id,
+                "expires": None,
+                "AND": [
+                    {"OR": [{"blocked": False}, {"blocked": None}]},
+                    {
+                        "OR": [
+                            {"team_id": None},
+                            {"team_id": {"not": UI_SESSION_TOKEN_TEAM_ID}},
+                        ]
+                    },
+                ],
+            },
+            order={"created_at": "desc"},
+        )
+        return next(
+            (key for key in self._to_model_list(records) if key.metadata.get("auto_registered") is not True),
+            None,
+        )
+
+    async def find_by_team_id(self, team_id: str) -> list[LiteLLM_VerificationToken]:
+        """Find all tokens belonging to a team."""
+        records: Final[Sequence[PrismaVerificationToken]] = await self.table.find_many(where={"team_id": team_id})
+        return self._to_model_list(records)
+
+    def _build_archive_data(self, token: LiteLLM_VerificationToken) -> dict[str, object]:
+        """Build archive data with only columns present in LiteLLM_DeletedVerificationToken.
+
+        Serializes JSON columns to strings (the archive table stores them as JSON
+        columns the same way the live table does) and maps ``org_id`` onto the
+        ``organization_id`` column so the foreign key is preserved.
+        """
+        data: Final[dict[str, object]] = token.model_dump(exclude_none=True)
+        for field in ("object_permission", "litellm_budget_table", "budget_limits"):
+            data.pop(field, None)
+
+        org_id: Final = data.pop("org_id", None)
+        if org_id is not None:
+            data["organization_id"] = org_id
+
+        json_fields: Final = [
+            "aliases",
+            "config",
+            "permissions",
+            "metadata",
+            "model_spend",
+            "model_max_budget",
+            "router_settings",
+        ]
+        for field in json_fields:
+            if field in data:
+                data[field] = json.dumps(data[field])
+        return data
+
+    async def update_spend(self, token: str, spend: float) -> LiteLLM_VerificationToken | None:
+        """Update token spend."""
+        return await self.update(token, {"spend": spend}, id_field="token")

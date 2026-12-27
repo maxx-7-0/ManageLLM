@@ -1,0 +1,83 @@
+"""
+Type definitions for AWS Bedrock AgentCore API.
+
+https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agentcore_InvokeAgentRuntime.html
+"""
+
+from typing import Literal
+
+from typing_extensions import TypedDict
+
+
+class AgentCoreMessageStart(TypedDict):
+    """Message start event."""
+
+    role: Literal["assistant"]
+
+
+class AgentCoreContentBlockDelta(TypedDict):
+    """Content delta information."""
+
+    text: str
+
+
+class AgentCoreContentBlockDeltaEvent(TypedDict):
+    """Content block delta event."""
+
+    delta: AgentCoreContentBlockDelta
+    contentBlockIndex: int
+
+
+class AgentCoreContentBlockStop(TypedDict):
+    """Content block stop event."""
+
+    contentBlockIndex: int
+
+
+class AgentCoreMessageStop(TypedDict):
+    """Message stop event."""
+
+    stopReason: Literal["end_turn", "max_tokens", "stop_sequence"]
+
+
+class AgentCoreUsage(TypedDict):
+    """Token usage information."""
+
+    inputTokens: int
+    outputTokens: int
+    totalTokens: int
+
+
+class AgentCoreMetrics(TypedDict):
+    """Response metrics."""
+
+    latencyMs: int
+
+
+class AgentCoreMetadata(TypedDict):
+    """Metadata event payload."""
+
+    usage: AgentCoreUsage
+    metrics: AgentCoreMetrics
+
+
+class AgentCoreContentBlock(TypedDict):
+    """Content block in final message."""
+
+    text: str
+
+
+class AgentCoreMessage(TypedDict):
+    """Complete message structure."""
+
+    role: Literal["assistant"]
+    content: list[AgentCoreContentBlock]
+
+
+# Response parsing result (internal use)
+class AgentCoreParsedResponse(TypedDict):
+    """Parsed response from SSE stream."""
+
+    content: str
+    usage: AgentCoreUsage | None
+    final_message: AgentCoreMessage | None
