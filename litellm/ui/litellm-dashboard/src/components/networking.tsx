@@ -926,7 +926,7 @@ export const keyCreateServiceAccountCall = async (
     }
     // Parse JSON fields if they exist
     for (const field of jsonFields) {
-      if (formValues[field]) {
+      if (formValues[field] && typeof formValues[field] === "string") {
         // if there's an exception JSON.parse, show it in the message
         try {
           formValues[field] = JSON.parse(formValues[field]);
@@ -984,7 +984,7 @@ export const keyCreateCall = async (
     }
     // Parse JSON fields if they exist
     for (const field of jsonFields) {
-      if (formValues[field]) {
+      if (formValues[field] && typeof formValues[field] === "string") {
         // if there's an exception JSON.parse, show it in the message
         try {
           formValues[field] = JSON.parse(formValues[field]);
@@ -1082,7 +1082,7 @@ export const userCreateCall = async (
 
     formValues.auto_create_key = false;
     // if formValues.metadata is not undefined, make it a valid dict
-    if (formValues.metadata) {
+    if (formValues.metadata && typeof formValues.metadata === "string") {
       // if there's an exception JSON.parse, show it in the message
       try {
         formValues.metadata = JSON.parse(formValues.metadata);
@@ -2416,7 +2416,7 @@ export const teamCreateCall = async (
   formValues: Record<string, any>, // Assuming formValues is an object
 ) => {
   try {
-    if (formValues.metadata) {
+    if (formValues.metadata && typeof formValues.metadata === "string") {
       // if there's an exception JSON.parse, show it in the message
       try {
         formValues.metadata = JSON.parse(formValues.metadata);
@@ -2444,7 +2444,7 @@ export const credentialCreateCall = async (
   formValues: Record<string, any>, // Assuming formValues is an object
 ) => {
   try {
-    if (formValues.metadata) {
+    if (formValues.metadata && typeof formValues.metadata === "string") {
       // if there's an exception JSON.parse, show it in the message
       try {
         formValues.metadata = JSON.parse(formValues.metadata);
@@ -2572,7 +2572,7 @@ export const credentialUpdateCall = async (
   formValues: Record<string, any>, // Assuming formValues is an object
 ) => {
   try {
-    if (formValues.metadata) {
+    if (formValues.metadata && typeof formValues.metadata === "string") {
       // if there's an exception JSON.parse, show it in the message
       try {
         formValues.metadata = JSON.parse(formValues.metadata);
