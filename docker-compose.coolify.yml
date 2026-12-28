@@ -4,6 +4,9 @@ services:
     pull_policy: always
     restart: unless-stopped
     user: "1000:1000"
+    command: ["--config", "/app/config.yaml"]
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
     depends_on:
       postgres:
         condition: service_healthy
