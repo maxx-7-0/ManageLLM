@@ -4,9 +4,12 @@ services:
     pull_policy: always
     restart: unless-stopped
     user: "1000:1000"
-    command: ["--config", "/app/config.yaml"]
-    volumes:
-      - ./litellm/config.yaml:/app/config.yaml:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        printf 'general_settings:\n  disable_env_credential_login: true\n' > /tmp/config.yaml
+        exec /app/docker-entrypoint.sh --config /tmp/config.yaml
     depends_on:
       postgres:
         condition: service_healthy
