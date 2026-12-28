@@ -1,8 +1,7 @@
 services:
   managellm:
-    build:
-      context: .
-      dockerfile: litellm/deploy/docker/Dockerfile
+    image: ghcr.io/maxx-7-0/managellm:main
+    pull_policy: always
     restart: unless-stopped
     user: "1000:1000"
     depends_on:
